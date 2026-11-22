@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Shield, Volume2, VolumeX, Award, Terminal, Users, Sparkles, ExternalLink, Camera } from 'lucide-react';
+import { Shield, Volume2, VolumeX, Award, Terminal, Users, Sparkles, ExternalLink, Camera, Smartphone } from 'lucide-react';
 import { GithubIcon } from './Icons';
 import { sounds } from '../utils/audio';
 
@@ -77,6 +77,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenDownload, onOpenConfetti }
             >
               <Award className="w-3.5 h-3.5" />
               Hackathon Arena
+            </a>
+            <a
+              href="#app-showcase"
+              onClick={() => sounds.playClick(600, 0.03)}
+              className="hover:text-blue-400 font-mono text-xs uppercase tracking-wider transition-colors flex items-center gap-1 text-blue-400 font-semibold"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-blue-400" />
+              App Showcase
             </a>
             <a
               href="#hackathon-journey"
