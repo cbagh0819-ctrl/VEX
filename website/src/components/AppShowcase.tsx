@@ -3,29 +3,19 @@ import { asset } from '../utils/assets';
 import { sounds } from '../utils/audio';
 import { 
   Smartphone, 
-  ShieldCheck, 
-  ShieldAlert, 
-  Globe, 
-  Terminal, 
-  FileText, 
-  Zap, 
-  ExternalLink, 
   Maximize2, 
   X, 
   ChevronLeft, 
   ChevronRight, 
   CheckCircle2, 
-  Lock, 
-  Cpu, 
-  Eye, 
-  Radio
+  Eye 
 } from 'lucide-react';
 
 interface AppScreen {
   id: string;
   title: string;
   subtitle: string;
-  category: 'core' | 'threat' | 'browser' | 'forensics';
+  category: 'core' | 'browser' | 'vcs' | 'soc';
   categoryLabel: string;
   filename: string;
   badge: string;
@@ -42,187 +32,233 @@ interface AppScreen {
 
 const APP_SCREENS: AppScreen[] = [
   {
-    id: 'dashboard',
-    title: 'Sentinel Core Dashboard',
-    subtitle: 'Real-Time Endpoint Health & Attack Surface Radar',
+    id: 'live_home',
+    title: 'VEX Sentinel Core & Risk Radar',
+    subtitle: 'Live Device Health Hub & Quick Clean Scan Control',
     category: 'core',
-    categoryLabel: 'Core Sentinel',
-    filename: 'vex_mobile_dashboard.png',
+    categoryLabel: 'Sentinel Core',
+    filename: 'vex_live_home.png',
     badge: 'DEVICE RISK: SAFE',
     badgeColor: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
-    summary: 'The primary command center of VEX CyberGuard on Android. Continuously tracks system vulnerability posture and coordinates 8 autonomous threat scanners.',
+    summary: 'Primary command interface running on physical Android hardware (com.vex.security). Combines real-time system health telemetry with instant one-tap security scanners.',
     features: [
-      'Real-time overall Device Health Score (SAFE / AT RISK / QUARANTINE)',
-      '8 Vector Defense Matrix: Quick Scan, APK Check, QR Check, AI Photos Check, AI Video Check, No Metadata Check, USB/OTG Check',
-      'Dynamic single-tap Neural Deep Scan trigger',
-      'Instant SOC alert link & telemetry broadcaster'
+      'Real-time Device Risk indicator with Sentinel mascot guard ("Everything is good • No threats detected")',
+      'One-tap ⚡ QUICK CLEAN SCAN across installed third-party APKs and recent device storage',
+      'Direct launcher cards for APK Check, QR Photos Check, Photo Scan, Video Scan, Wi-Fi Check & USB/OTG',
+      'Unified bottom navigation dock: Home, VB (VEX Browser), VCS (Call Shield), Dashboard & Settings'
     ],
     techSpecs: {
       mitre: 'T1636 / T1437',
-      engine: 'Drebin RF + eBPF Probes',
-      latency: '< 15 ms',
-      protocol: 'OkHttp Streaming / Decoupled SQLite'
+      engine: 'Kotlin Compose + ThreatEngine',
+      latency: '< 15 ms UI',
+      protocol: 'On-Device + FastAPI Sync'
     }
   },
   {
-    id: 'threat_blocked',
-    title: 'Zero-Trust Shield Intercept',
-    subtitle: 'Autonomous Red-Alert Quarantine & Exploit Neutralization',
-    category: 'threat',
-    categoryLabel: 'Threat Interception',
-    filename: 'vex_threat_intercept.png',
-    badge: 'MALICIOUS SITE BLOCKED',
-    badgeColor: 'bg-red-500/20 text-red-400 border-red-500/40',
-    summary: 'Active defense in action. When an untrusted, phishing, or predatory malware payload attempts execution, VEX Shield triggers instant SYSTEM_ALERT_WINDOW containment.',
+    id: 'live_modules',
+    title: '12-Vector Security Matrix & Locker',
+    subtitle: 'Complete Endpoint Defense Grid & Privacy Vault',
+    category: 'core',
+    categoryLabel: 'Sentinel Core',
+    filename: 'vex_live_modules.png',
+    badge: '12 DEFENSE MODULES',
+    badgeColor: 'bg-rose-500/20 text-rose-400 border-rose-500/40',
+    summary: 'Full scrollable suite of VEX specialized cyber defense utilities protecting against network attacks, forensic metadata leaks, malicious links, telecom floods, and unauthorized media access.',
     features: [
-      'High-contrast Red Alert Warning Shield with threat score calculation (Score: 60+ Quarantine)',
-      'Sub-millisecond packet drop and controlled honeypot deflection',
-      'Complete domain and payload hash logging to decentralized blocklist',
-      'Clear user explanation with single-tap safe return navigation'
+      'Wi-Fi Check & USB / OTG Check to inspect rogue APs and external storage payloads',
+      'No Metadata & File Deep Scan modules for forensic EXIF verification and malware checks',
+      'URL Check & Bomb Shield for phishing detection and SMS/call flood prevention',
+      'VEX Browser, VEX Locker encrypted vault ("Hide photos, videos & files"), and Recent Activity feed'
     ],
     techSpecs: {
-      mitre: 'T1204 (User Execution)',
-      engine: 'SYSTEM_ALERT_WINDOW + pHash Matrix',
-      latency: '2.8 ms Drop',
-      protocol: 'Encrypted DNS + Canary Interceptor'
+      mitre: 'T1204 / T1091',
+      engine: 'Room DB + WorkManager',
+      latency: '< 20 ms Trigger',
+      protocol: 'Android SAF + Local Encryption'
     }
   },
   {
-    id: 'browser_launchpad',
-    title: 'VEX Private Browser (VB)',
-    subtitle: 'Ephemeral Web Sandbox with Zero Identity Leakage',
+    id: 'live_browser',
+    title: 'VEX Incognito Browser & AdGuard DNS',
+    subtitle: 'Hardened Web Sandbox with Live DNS & Tracker Filtering',
     category: 'browser',
-    categoryLabel: 'Private Browser',
-    filename: 'vex_browser_launchpad.png',
-    badge: 'ZERO-TRACKING SANDBOX',
+    categoryLabel: 'VEX Browser',
+    filename: 'vex_live_browser.png',
+    badge: 'SHIELD ACTIVE • ADGUARD DNS',
     badgeColor: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/40',
-    summary: 'A completely hardened, isolated browser environment engineered specifically to prevent drive-by downloads, CamPhishing links, and persistent browser fingerprinting.',
+    summary: 'Custom incognito browser built directly into VEX with zero login tracking, real-time AdGuard DNS resolution, permission blocking, and an isolated Downloads Vault.',
     features: [
-      'Zero Login Required: Total ephemeral guest session with no account linkages',
-      'Bypass OS Permissions: Blocks camera, microphone, and clipboard spying traps',
-      'Built-in Active Malware Blocker with zero-delay threat signature matching',
-      'Auto-Purge On Exit: Cryptographically destroys all caches upon tab dismissal'
+      'Live DNS shield status pill routing queries via dns.adguard.com with blocked request counter',
+      'Real-time telemetry chips monitoring ADS, THREATS, PERMS, and TURBO mode',
+      'Integrated anti-redirect protection and encrypted private Downloads Vault',
+      'Instant one-tap session wipe (trash icon) eliminating cookies and browsing traces'
     ],
     techSpecs: {
       mitre: 'T1512 / T1437',
-      engine: 'Isolated WebKit Runtime + AdGuard Encrypted DNS',
-      latency: '< 10 ms Check',
-      protocol: 'DoH (DNS-over-HTTPS) + Ephemeral Storage'
+      engine: 'VexBrowserEngine + AdGuard DoH',
+      latency: 'AdGuard Filtered',
+      protocol: 'DNS-over-HTTPS + Zero Cache'
     }
   },
   {
-    id: 'exploit_battery',
-    title: 'Live Security Test Battery',
-    subtitle: 'In-App Threat Simulation & Verification Benchmarks',
-    category: 'threat',
-    categoryLabel: 'Threat Interception',
-    filename: 'vex_exploit_test_battery.png',
-    badge: 'RED-TEAM TEST BENCH',
-    badgeColor: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
-    summary: 'Built-in security laboratory allowing users and jury evaluators to test live attack payloads, test phishing URLs, and verify instantaneous defense execution.',
+    id: 'live_browser_launcher',
+    title: 'Quick Secure Sandbox Launcher',
+    subtitle: 'Zero-Tracking Safe Portal & Privacy Search Dock',
+    category: 'browser',
+    categoryLabel: 'VEX Browser',
+    filename: 'vex_live_browser_launcher.png',
+    badge: 'ZERO TRACKING',
+    badgeColor: 'bg-teal-500/20 text-teal-400 border-teal-500/40',
+    summary: 'Sanitized quick-launch portal inside VEX Browser allowing rapid access to trusted privacy search and reference platforms behind active anti-tracker enforcement.',
     features: [
-      'One-tap Phishing Trigger test button to simulate deceptive banking login portals',
-      'Controlled Drive-by Malware download simulation for quarantine validation',
-      'Sandboxed quick launch targets (DuckDuckGo, Wikipedia, Safe portals)',
-      'Deterministic pass/fail defense feedback with exact forensic telemetry'
+      'One-tap verified shortcuts for DuckDuckGo, Google, Wikipedia, and GitHub',
+      'Enforces permission quarantine to stop silent camera, mic, or sensor harvesting',
+      'Pre-inspects outgoing URLs against phishing heuristics before page navigation',
+      'Protected navigation bar with instant home reset, history controls, and SSL lock indicator'
+    ],
+    techSpecs: {
+      mitre: 'T1071 / T1437',
+      engine: 'Hardened WebClient Filter',
+      latency: '< 10 ms Check',
+      protocol: 'TLS 1.3 + Anti-Fingerprint'
+    }
+  },
+  {
+    id: 'live_vcs',
+    title: 'VCS Spam Call & SMS Blocker',
+    subtitle: 'Truecaller-Equivalent Offline Android Telecom Defense',
+    category: 'vcs',
+    categoryLabel: 'VCS Call Shield',
+    filename: 'vex_live_vcs.png',
+    badge: 'CALL SCREENING ACTIVE',
+    badgeColor: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
+    summary: 'Dedicated VEX Call Screening (VCS) tab integrating directly with the Android Telecom subsystem via VexCallScreeningService to silently drop spam and scam calls before ringing.',
+    features: [
+      'System-level Android Telecom integration routing incoming calls through VexCallScreeningService',
+      '100% offline & private architecture (Truecaller equivalent without uploading personal contacts)',
+      'Live counter cards tracking SMS Blocked, Calls intercepted, and total threats Neutralized',
+      'Instant master toggle running in System Active • ULTRA VERSION protection mode'
+    ],
+    techSpecs: {
+      mitre: 'T1582 / SMS & Voice Fraud',
+      engine: 'VexCallScreeningService + BombShield',
+      latency: 'Pre-Ring Drop',
+      protocol: 'Android TelecomManager API'
+    }
+  },
+  {
+    id: 'live_vcs_tiers',
+    title: 'VCS 3-Tier Adaptive Protection Matrix',
+    subtitle: 'Configurable Basic, Medium & Ultra Telecom Filtering Rules',
+    category: 'vcs',
+    categoryLabel: 'VCS Call Shield',
+    filename: 'vex_live_vcs_tiers.png',
+    badge: '3 PROTECTION TIERS',
+    badgeColor: 'bg-amber-500/20 text-amber-400 border-amber-500/40',
+    summary: 'Granular 3-tier selector allowing users to scale defense strictness from baseline blacklist filtering to aggressive OTP flood, VoIP spoof, and international call mitigation.',
+    features: [
+      'BASIC VERSION: Spam blacklists, SMS keyword traps, muted alerts & 60s burst rate limiting (5 SMS / 3 Calls)',
+      'MEDIUM VERSION: OTP & password flood interception + spoofed Caller ID & VoIP pattern blocking',
+      'Unknown international number filtering paired with silent ringer suppression',
+      'ULTRA VERSION: Full automated anomaly lockdown against coordinated SMS/call bombing attacks'
+    ],
+    techSpecs: {
+      mitre: 'T1476 / Telecom Flooding',
+      engine: 'SmsBombReceiver + CallBombReceiver',
+      latency: '< 5 ms Rule Match',
+      protocol: 'Heuristic Burst Window'
+    }
+  },
+  {
+    id: 'live_url_phishing',
+    title: 'URL Check & Phishing Analyzer',
+    subtitle: 'Real-Time Risk Scoring & Typosquatting Detection',
+    category: 'core',
+    categoryLabel: 'Sentinel Core',
+    filename: 'vex_live_url_phishing.png',
+    badge: '85 / 100 CRITICAL',
+    badgeColor: 'bg-red-500/20 text-red-400 border-red-500/40',
+    summary: 'Interactive malicious URL scanner analyzing IP hosts, suspicious TLDs, brand typosquatting, and URL shorteners — caught flagging a PayPal phishing sample at 85/100 CRITICAL.',
+    features: [
+      'Detects brand impersonation, high-risk TLDs (.xyz), and deceptive credential paths (/login)',
+      'Outputs clear numerical RISK SCORE (85 / 100) and escalated RISK LEVEL (CRITICAL)',
+      'Built-in Quick Test Samples (Phishing, Malware, Safe) for live security demonstration',
+      'Synchronizes threat verdict to the local SOC event database for real-time telemetry'
     ],
     techSpecs: {
       mitre: 'T1204.001 (Malicious Link)',
-      engine: 'Simulated Exploit Injection Vector',
-      latency: '< 5 ms Feedback',
-      protocol: 'Local Loopback Honeypot Intercept'
+      engine: 'UrlAnalyzer + ThreatEngine',
+      latency: '< 8 ms Heuristic',
+      protocol: 'Lexical & Homoglyph Inspect'
     }
   },
   {
-    id: 'reports',
-    title: 'Forensic Telemetry Stream',
-    subtitle: 'Explainable AI (XAI) Audit Trail & Incident History',
-    category: 'forensics',
-    categoryLabel: 'Security Forensics',
-    filename: 'vex_incident_reports.png',
-    badge: 'AUDIT LOG: IMMUTABLE',
-    badgeColor: 'bg-blue-500/20 text-blue-400 border-blue-500/40',
-    summary: 'Comprehensive chronological audit trail documenting all intercepted probes, malware scans, and deepfake verification requests with transparent XAI reasoning.',
-    features: [
-      'Real-time incident log stream with microsecond timestamps and event IDs',
-      'Automated threat categorization (Phishing, BadUSB, APK Anomaly, Deepfake)',
-      'Explainable AI natural language summary translating binary flags to human insights',
-      'Direct exportable forensic records for enterprise SIEM / SOC ingestion'
-    ],
-    techSpecs: {
-      mitre: 'MITRE Enterprise Matrix v14',
-      engine: 'FastAPI /events Stream + SQLite Local DB',
-      latency: 'Instant Async',
-      protocol: 'Structured JSON Telemetry'
-    }
-  },
-  {
-    id: 'scan_engine',
-    title: 'Deep Neural Scan Engine',
-    subtitle: 'Continuous Multi-Vector Background Audit Engine',
+    id: 'live_apk_check',
+    title: 'APK & App Trojan Inspector',
+    subtitle: 'Static Permission Audit & Overlay Malware Detection',
     category: 'core',
-    categoryLabel: 'Core Sentinel',
-    filename: 'vex_scan_engine.png',
-    badge: '32% NEURAL AUDIT ACTIVE',
+    categoryLabel: 'Sentinel Core',
+    filename: 'vex_live_apk_check.png',
+    badge: 'APK DEEP SCANNER',
+    badgeColor: 'bg-blue-500/20 text-blue-400 border-blue-500/40',
+    summary: 'Static and behavioral inspector allowing users to audit arbitrary APK installer files from storage or scan all installed third-party apps for dangerous permissions.',
+    features: [
+      'Dual inspection workflow: APK FILE SCAN (pre-install package check) & INSTALLED APPS',
+      'Flags high-risk permission combinations such as SYSTEM_ALERT_WINDOW overlay abuse',
+      'Identifies accessibility service hijacking, SMS harvesting, and hidden background receivers',
+      'Supports direct file picker selection ("CHOOSE APK FROM STORAGE") for offline verification'
+    ],
+    techSpecs: {
+      mitre: 'T1406 / T1636',
+      engine: 'ApkAnalyzer + Drebin Feature Map',
+      latency: '< 150 ms Parse',
+      protocol: 'PackageManager + Manifest AST'
+    }
+  },
+  {
+    id: 'live_soc_dashboard',
+    title: 'SOC Operations Dashboard',
+    subtitle: 'Live Device Telemetry & Threat Quarantine Metrics',
+    category: 'soc',
+    categoryLabel: 'SOC & Settings',
+    filename: 'vex_live_soc_dashboard.png',
+    badge: 'LIVE TELEMETRY: 289 EVENTS',
     badgeColor: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/40',
-    summary: 'The active deep auditing screen of VEX CyberGuard. Analyzes device storage, loaded memory buffers, and running packages using deep neural classifiers.',
+    summary: 'On-device Security Operations Center aggregating live threat telemetry from every module — showing 289 total events analyzed, 9 quarantined items, 221 safe validations, and 1 active protected endpoint.',
     features: [
-      'Visual glowing V-Shield cyber scanner with real-time audit progress percentage',
-      'Four-stage pipeline dock: Scan -> Detect -> Analyze -> Protect',
-      'Non-blocking background worker leveraging Android WorkManager & Coroutines',
-      'Automatic hardware-accelerated MesoNet & Drebin model invocation'
+      'Real-time counter cards for Total Threats (289), Quarantine (9), Block, Warn & Safe (221)',
+      'Tracks Blocked Actions (9), Files Scanned, and URL Threats in a unified dark-plum KPI grid',
+      'Monitors Protected Devices count for active mobile endpoints streaming SOC telemetry',
+      'Auto-polls backend and local Room ThreatDatabase every 3 seconds for instant visibility'
     ],
     techSpecs: {
-      mitre: 'T1082 (System Info Discovery)',
-      engine: 'MesoNet meso4 + Coroutine Threadpool',
-      latency: '< 80 ms Inference',
-      protocol: 'Android NDK / TFLite Accelerated'
+      mitre: 'MITRE ATT&CK v14',
+      engine: 'SocRepository + Room Telemetry',
+      latency: '3s Live Refresh',
+      protocol: 'FastAPI /events & /soc/summary'
     }
   },
   {
-    id: 'browser_search',
-    title: 'Encrypted Sandboxed Search',
-    subtitle: 'Anti-Fingerprinting Cyber Threat Intelligence Search',
-    category: 'browser',
-    categoryLabel: 'Private Browser',
-    filename: 'vex_browser_search.png',
-    badge: 'DOH ENCRYPTED',
-    badgeColor: 'bg-teal-500/20 text-teal-400 border-teal-500/40',
-    summary: 'Integrated DuckDuckGo privacy search engine operating inside the VEX sandboxed perimeter. Completely immune to ISP tracking and predatory ad injectors.',
+    id: 'live_settings',
+    title: 'Protection & USB / OTG Security',
+    subtitle: 'Autonomous Background Monitoring & MTP Guard Policies',
+    category: 'soc',
+    categoryLabel: 'SOC & Settings',
+    filename: 'vex_live_settings.png',
+    badge: 'AUTONOMOUS GUARD ON',
+    badgeColor: 'bg-purple-500/20 text-purple-400 border-purple-500/40',
+    summary: 'Policy control panel managing automated hourly background sweeps, real-time APK install manifest inspection, and hardware-level USB/MTP file transfer protection.',
     features: [
-      'Zero search history retention with encrypted HTTPS transport',
-      'Pre-filters search result links through the VEX malicious URL scoring pipeline',
-      'Header stripping to eliminate Android device hardware identifier leaks',
-      'Built-in search query sanitizer neutralizing malicious URL redirections'
+      'Automatic Scanning & configurable 1-Hour periodic background sweep scheduling',
+      'APK Deep Scanning toggle inspecting permissions and manifests automatically upon app install',
+      'USB / OTG SECURITY suite monitoring files transferred over external MTP / USB connections',
+      'Real-time Scan Status ("Active & Monitoring") paired with External Storage Access controls'
     ],
     techSpecs: {
-      mitre: 'T1437 / T1071',
-      engine: 'Hardened WebView with Custom WebClient',
-      latency: '< 12 ms Filter',
-      protocol: 'TLS 1.3 + DoH Resolver'
-    }
-  },
-  {
-    id: 'browser_purged',
-    title: 'Instant Privacy Memory Wipe',
-    subtitle: 'Cryptographic Ephemeral Storage Flush',
-    category: 'browser',
-    categoryLabel: 'Private Browser',
-    filename: 'vex_browser_purged.png',
-    badge: '100% PURGED',
-    badgeColor: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
-    summary: 'Verification screen confirming complete destruction of all volatile browser memory, session tokens, cookies, and local database cache after browsing.',
-    features: [
-      'Zero residual storage footprint guaranteed on device disk',
-      'Overwrites SQLite temporary cache pages with zeroed entropy blocks',
-      'Clears system clipboard if sensitive URLs were copied',
-      'Instant reset of the ephemeral sandbox for the next secure browsing session'
-    ],
-    techSpecs: {
-      mitre: 'Anti-Forensics Sanitization',
-      engine: 'Cryptographic Memory Zeroization',
-      latency: '< 2 ms Teardown',
-      protocol: 'Native OS Sandbox Teardown'
+      mitre: 'T1091 (Removable Media)',
+      engine: 'FileMonitor + UsbSecurityManager',
+      latency: 'Always-On Daemon',
+      protocol: 'WorkManager + BroadcastReceiver'
     }
   }
 ];
@@ -278,7 +314,7 @@ export const AppShowcase: React.FC = () => {
         <div className="flex flex-col items-center text-center space-y-4 mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-blue-500/15 border-2 border-blue-500 text-blue-400 font-mono text-xs font-bold tracking-wider shadow-solid-blue">
             <Smartphone className="w-4 h-4" />
-            <span>AUTHENTIC ANDROID APP CAPTURES</span>
+            <span>LIVE PHYSICAL DEVICE CAPTURES</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-heading font-black text-white tracking-tight">
@@ -286,18 +322,18 @@ export const AppShowcase: React.FC = () => {
           </h2>
 
           <p className="max-w-2xl text-slate-300 text-sm sm:text-base leading-relaxed">
-            Tested on physical devices and evaluated live before the jury panel at <strong className="text-white">BPUT Hackathon 2026</strong>. 
-            Inspect real screen captures of our zero-trust endpoint sentinel, private ephemeral browser, and autonomous threat quarantine engine.
+            Captured directly from the live Android application running on hardware (<code className="text-blue-300 font-mono text-xs">com.vex.security</code>). 
+            Inspect the current Sentinel Core UI, AdGuard DNS Incognito Browser, VCS Call Screening, URL &amp; APK analyzers, and live SOC Telemetry Dashboard.
           </p>
 
           {/* Category Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
             {[
-              { id: 'all', label: 'All Screens (8)' },
-              { id: 'core', label: 'Sentinel Core (2)' },
-              { id: 'threat', label: 'Threat Interception (2)' },
-              { id: 'browser', label: 'VEX Private Browser (3)' },
-              { id: 'forensics', label: 'Security Forensics (1)' },
+              { id: 'all', label: 'All Screens (10)' },
+              { id: 'core', label: 'Sentinel Core & Scanners (4)' },
+              { id: 'browser', label: 'VEX Browser (2)' },
+              { id: 'vcs', label: 'VCS Call & SMS Shield (2)' },
+              { id: 'soc', label: 'SOC & Settings (2)' },
             ].map(tab => (
               <button
                 key={tab.id}
@@ -324,25 +360,20 @@ export const AppShowcase: React.FC = () => {
             {/* Left: Interactive Phone Chassis Preview */}
             <div className="lg:col-span-5 flex flex-col items-center">
               
-              {/* Smartphone Frame */}
+              {/* Smartphone Frame matched to 720x1640 live capture */}
               <div className="relative group cursor-pointer" onClick={() => openLightbox(activeScreenIndex)}>
                 {/* Outer Chassis */}
-                <div className="w-[280px] sm:w-[310px] h-[570px] sm:h-[630px] rounded-[44px] bg-[#0A0E1A] p-3.5 border-4 border-slate-700 shadow-2xl relative transition-all duration-300 group-hover:border-blue-500 group-hover:shadow-[0_0_35px_rgba(59,130,246,0.3)]">
+                <div className="w-[272px] sm:w-[296px] h-[615px] sm:h-[668px] rounded-[40px] bg-[#0A0E1A] p-2.5 border-4 border-slate-700 shadow-2xl relative transition-all duration-300 group-hover:border-blue-500 group-hover:shadow-[0_0_35px_rgba(59,130,246,0.3)]">
                   
-                  {/* Camera Punch Hole */}
-                  <div className="absolute top-6 left-1/2 -translate-x-1/2 w-4 h-4 bg-black rounded-full border border-slate-800 z-30 flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 bg-[#0F172A] rounded-full" />
-                  </div>
-
-                  {/* Speaker Grill */}
-                  <div className="absolute top-3.5 left-1/2 -translate-x-1/2 w-14 h-1 bg-slate-800 rounded-full z-30" />
+                  {/* Top bezel speaker grill */}
+                  <div className="absolute top-1 left-1/2 -translate-x-1/2 w-12 h-1 bg-slate-800 rounded-full z-30" />
 
                   {/* Screen Bezel & Display */}
-                  <div className="w-full h-full rounded-[34px] overflow-hidden bg-black relative border border-slate-800 flex items-center justify-center">
+                  <div className="w-full h-full rounded-[30px] overflow-hidden bg-black relative border border-slate-800 flex items-center justify-center">
                     <img
                       src={asset(`/images/app_screens/${activeScreen.filename}`)}
                       alt={activeScreen.title}
-                      className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      className="w-full h-full object-contain bg-[#06080D] transition-transform duration-500 group-hover:scale-[1.02]"
                       loading="eager"
                     />
 
@@ -367,7 +398,7 @@ export const AppShowcase: React.FC = () => {
                 <div className="mt-3 text-center">
                   <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
                     <Eye className="w-3.5 h-3.5 text-blue-400" />
-                    <span>Real 1080x2400 Android test screenshot</span>
+                    <span>Live capture from connected Android phone</span>
                   </span>
                 </div>
               </div>
@@ -482,7 +513,7 @@ export const AppShowcase: React.FC = () => {
                         setActiveScreenIndex(idx);
                         sounds.playClick(700, 0.02);
                       }}
-                      className={`flex-shrink-0 w-16 h-24 rounded-lg overflow-hidden border-2 transition-all relative ${
+                      className={`flex-shrink-0 w-16 h-28 rounded-lg overflow-hidden border-2 transition-all relative bg-black ${
                         activeScreenIndex === idx
                           ? 'border-blue-500 scale-105 shadow-solid-blue'
                           : 'border-slate-800 opacity-60 hover:opacity-100 hover:border-slate-600'
@@ -511,44 +542,41 @@ export const AppShowcase: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#1E293B] pb-4">
             <div>
               <h3 className="text-xl sm:text-2xl font-heading font-black text-white">
-                Complete Mobile Telemetry Gallery
+                Complete Live Device Screenshot Gallery
               </h3>
               <p className="text-xs font-mono text-slate-400 mt-0.5">
-                Click any phone card to open full-resolution inspection modal with zoom
+                Click any card to open the full-resolution inspection modal
               </p>
             </div>
 
             <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>8 Production Screens Verified</span>
+              <span>10 Live App Screens Captured</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
             {filteredScreens.map((screen) => {
               const originalIndex = APP_SCREENS.findIndex(s => s.id === screen.id);
               return (
                 <div
                   key={screen.id}
                   onClick={() => openLightbox(originalIndex)}
-                  className="group bg-[#0B0F1A] border-2 border-[#1E293B] hover:border-blue-500 rounded-2xl p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-solid-blue flex flex-col justify-between cursor-pointer"
+                  className="group bg-[#0B0F1A] border-2 border-[#1E293B] hover:border-blue-500 rounded-2xl p-3.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-solid-blue flex flex-col justify-between cursor-pointer"
                 >
                   {/* Phone Mockup Container */}
-                  <div className="w-full h-72 rounded-xl bg-black border-2 border-slate-800 overflow-hidden relative mb-4 group-hover:border-blue-500/60 transition-colors">
+                  <div className="w-full h-72 rounded-xl bg-black border-2 border-slate-800 overflow-hidden relative mb-3.5 group-hover:border-blue-500/60 transition-colors flex items-center justify-center">
                     <img
                       src={asset(`/images/app_screens/${screen.filename}`)}
                       alt={screen.title}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain bg-[#06080D] group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"
                     />
 
-                    {/* Top status indicator tag */}
-                    <div className="absolute top-2 left-2 right-2 flex items-center justify-between pointer-events-none">
-                      <span className="px-2 py-0.5 rounded bg-black/80 backdrop-blur-sm text-[9px] font-mono text-white border border-white/20">
+                    {/* Bottom-top subtle badge overlay */}
+                    <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
+                      <span className="px-1.5 py-0.5 rounded bg-black/85 backdrop-blur-sm text-[8px] font-mono text-white border border-white/20 truncate">
                         {screen.categoryLabel}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold border backdrop-blur-sm ${screen.badgeColor}`}>
-                        {screen.badge}
                       </span>
                     </div>
 
@@ -562,7 +590,10 @@ export const AppShowcase: React.FC = () => {
                   {/* Card Info */}
                   <div className="space-y-2 flex-1 flex flex-col justify-between">
                     <div>
-                      <h4 className="font-heading font-black text-white text-base group-hover:text-blue-400 transition-colors">
+                      <span className={`inline-block px-2 py-0.5 rounded text-[9px] font-mono font-bold border mb-1.5 ${screen.badgeColor}`}>
+                        {screen.badge}
+                      </span>
+                      <h4 className="font-heading font-black text-white text-sm group-hover:text-blue-400 transition-colors leading-snug">
                         {screen.title}
                       </h4>
                       <p className="text-xs text-slate-400 mt-1 line-clamp-2">
@@ -570,10 +601,10 @@ export const AppShowcase: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-[#1E293B] flex items-center justify-between text-[11px] font-mono text-slate-500">
-                      <span>{screen.techSpecs.mitre}</span>
-                      <span className="text-blue-400 font-semibold group-hover:underline flex items-center gap-1">
-                        View Details <ChevronRight className="w-3 h-3" />
+                    <div className="pt-2.5 border-t border-[#1E293B] flex items-center justify-between text-[10px] font-mono text-slate-500">
+                      <span className="truncate mr-1">{screen.techSpecs.mitre}</span>
+                      <span className="text-blue-400 font-semibold group-hover:underline flex items-center gap-0.5 flex-shrink-0">
+                        Inspect <ChevronRight className="w-3 h-3" />
                       </span>
                     </div>
                   </div>
