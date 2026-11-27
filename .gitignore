@@ -26,3 +26,16 @@ venv/
 
 .vscode/
 
+# Android release signing keystores & credentials
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
+
+# Local runtime & third-party API secrets
+.sightengine.json
+.active_tunnel.json
+backend/.sightengine.json
+backend/.active_tunnel.json

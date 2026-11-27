@@ -135,9 +135,12 @@ Below are **live screenshots captured directly from the running VEX Android buil
 
 ### Android Client Build (Release APK)
 
-1. Navigate to the repository root:
+1. Navigate to the repository root and configure local release signing (never commit keystores or credentials):
    ```bash
-   cd c:\vex
+   cd VEX
+   cp keystore.properties.example keystore.properties
+   # Edit keystore.properties (gitignored) with your rotated keystore path, alias, and passwords
+   # Or export VEX_KEYSTORE_PATH, VEX_STORE_PASSWORD, VEX_KEY_ALIAS, and VEX_KEY_PASSWORD
    ```
 
 2. Build the signed production APK:

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 System.setProperty("org.sqlite.tmpdir", "C:/Users/HP/AppData/Local/Temp")
 System.setProperty("java.io.tmpdir", "C:/Users/HP/AppData/Local/Temp")
 
@@ -6,6 +8,13 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.kapt)
+}
+
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.exists()) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
 }
 
 android {
@@ -23,8 +32,31 @@ android {
         buildConfigField("String", "BACKEND_URL", "\"http://10.0.2.2:8000/\"")
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = keystoreProps.getProperty("storeFile")
+                ?: System.getenv("VEX_KEYSTORE_PATH")
+            if (!keystorePath.isNullOrBlank()) {
+                val resolvedFile = if (file(keystorePath).exists()) file(keystorePath) else rootProject.file(keystorePath)
+                if (resolvedFile.exists()) {
+                    storeFile = resolvedFile
+                    storePassword = keystoreProps.getProperty("storePassword")
+                        ?: System.getenv("VEX_STORE_PASSWORD")
+                    keyAlias = keystoreProps.getProperty("keyAlias")
+                        ?: System.getenv("VEX_KEY_ALIAS")
+                    keyPassword = keystoreProps.getProperty("keyPassword")
+                        ?: System.getenv("VEX_KEY_PASSWORD")
+                }
+            }
+        }
+    }
+
     buildTypes {
         release {
+            val releaseSigning = signingConfigs.findByName("release")
+            if (releaseSigning?.storeFile != null) {
+                signingConfig = releaseSigning
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
