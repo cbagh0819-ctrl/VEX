@@ -213,5 +213,15 @@ VEX systematically classifies all indicators according to the MITRE ATT&CK matri
 
 ---
 
+## 🤝 Contributors
+
+| <a href="https://github.com/cbagh0819-ctrl"><img src="https://avatars.githubusercontent.com/u/235629004?s=100" width="72" alt="Chandan Bagh" /><br /><sub><b>Chandan Bagh</b></sub></a> | <a href="https://github.com/Ankit173"><img src="https://avatars.githubusercontent.com/u/71132438?s=100" width="72" alt="Ankit Mandi" /><br /><sub><b>Ankit Mandi</b></sub></a> | <a href="https://github.com/deepak-codex08"><img src="https://avatars.githubusercontent.com/u/348388221?s=100" width="72" alt="Deepak Dash" /><br /><sub><b>Deepak Dash</b></sub></a> |
+| :---: | :---: | :---: |
+| [@cbagh0819-ctrl](https://github.com/cbagh0819-ctrl)<br /><sub>Backend & Linux Attack Testing</sub> | [@Ankit173](https://github.com/Ankit173)<br /><sub>Team Lead & AI Architect</sub> | [@deepak-codex08](https://github.com/deepak-codex08)<br /><sub>Zero-Trust & Security Contributor</sub> |
+
+See [CONTRIBUTORS.md](CONTRIBUTORS.md) for the complete contributor roster and faculty mentors.
+
+---
+
 ## 📄 License
 This project is open-source under the MIT License.
