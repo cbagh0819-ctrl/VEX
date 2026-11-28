@@ -13,6 +13,24 @@
 
 ---
 
+## 🏆 BPUT Hackathon 2026 Winner — 3rd Prize (2nd Runner-Up)
+
+**Team VEX LOG** (Team ID: `BH26PS09T067`) representing **Parala Maharaja Engineering College (PMEC), Berhampur** won **3rd Prize (2nd Runner-Up)** out of **500+ competing engineering teams across Odisha** at the **BPUT Hackathon 2026 Grand Finale** (Biju Patnaik University of Technology, Odisha) for **Problem Statement 09: CYBERGUARD** in partnership with **OKCL**.
+
+| Grand Finale Stage Victory (3rd Prize & ₹10,000 Award) | Team VEX LOG with Official Winner Certificates |
+| :---: | :---: |
+| <img src="docs/images/uploaded/stage_led_victory.jpg" width="440" alt="Team VEX LOG receiving 3rd Prize at BPUT Hackathon 2026 Grand Finale stage" /> | <img src="docs/images/uploaded/team_certificates_all5.jpg" width="440" alt="Team VEX LOG holding official BPUT Hackathon 2026 winner certificates" /> |
+
+### 👥 Team VEX LOG & Faculty Mentors
+- **Ankit Mandi** — Team Lead & AI Architect
+- **Chandan Bagh** ([@cbagh0819-ctrl](https://github.com/cbagh0819-ctrl)) — Backend Systems & Linux Attack Testing Lead
+- **Deepak Dash** — Security Researcher & Zero-Trust Specialist
+- **Omm Prakash Mallik** — Explainable AI & NLP Threat Researcher
+- **Padmalochan Behera** — Fullstack Systems & 3D Interactive UI Lead
+- **Faculty Mentors**: **Mr. Kodanda Dhar Naik** (Assistant Professor, Dept. of CSE, PMEC) & **Mr. Kamalakanta Rout** (Faculty Member, Dept. of CSE, PMEC)
+
+---
+
 ## 🏛️ The 4 Core Architectural Pillars
 
 ```
