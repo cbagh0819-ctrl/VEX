@@ -57,7 +57,7 @@ const MEMBERS: TeamMember[] = [
     badgeColor: 'border-amber-500 shadow-solid-gold',
     solidBg: 'bg-amber-600',
     initials: 'DD',
-    githubUrl: 'https://github.com/deepakdash',
+    githubUrl: 'https://github.com/deepak-codex08',
     linkedinUrl: 'https://linkedin.com/in/deepak-dash',
     instagramUrl: 'https://www.instagram.com/deep.ak._3/',
     instagramHandle: '@deep.ak._3',

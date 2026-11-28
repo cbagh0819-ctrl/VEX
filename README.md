@@ -24,7 +24,7 @@
 ### 👥 Team VEX LOG & Faculty Mentors
 - **Ankit Mandi** — Team Lead & AI Architect
 - **Chandan Bagh** ([@cbagh0819-ctrl](https://github.com/cbagh0819-ctrl)) — Backend Systems & Linux Attack Testing Lead
-- **Deepak Dash** — Security Researcher & Zero-Trust Specialist
+- **Deepak Dash** ([@deepak-codex08](https://github.com/deepak-codex08)) — Security Researcher & Zero-Trust Specialist
 - **Omm Prakash Mallik** — Explainable AI & NLP Threat Researcher
 - **Padmalochan Behera** — Fullstack Systems & 3D Interactive UI Lead
 - **Faculty Mentors**: **Mr. Kodanda Dhar Naik** (Assistant Professor, Dept. of CSE, PMEC) & **Mr. Kamalakanta Rout** (Faculty Member, Dept. of CSE, PMEC)
