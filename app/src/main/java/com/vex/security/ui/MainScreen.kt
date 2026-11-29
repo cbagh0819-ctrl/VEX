@@ -1,199 +1,165 @@
 package com.vex.security.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.vex.security.ui.theme.*
-import com.vex.security.ui.home.HomeScreen
-import com.vex.security.ui.home.SocDashboardScreen
+import com.vex.security.ui.apk.ApkCheckScreen
+import com.vex.security.ui.apk.AppScanDetailScreen
 import com.vex.security.ui.browser.VexBrowserScreen
-import com.vex.security.ui.scan.AiPhotoCheckScreen
-import com.vex.security.ui.scan.AppScanDetailScreen
-import com.vex.security.ui.scan.ApkCheckScreen
-import com.vex.security.ui.scan.NoMetadataCheckScreen
-import com.vex.security.ui.scan.QrCheckScreen
-import com.vex.security.ui.scan.UrlScanScreen
-import com.vex.security.ui.scan.AiVideoCheckScreen
-import com.vex.security.ui.scan.UsbOtgCheckScreen
-import com.vex.security.ui.scan.FileScanScreen
-import com.vex.security.ui.scan.WifiCheckScreen
-import com.vex.security.ui.scan.PhoneCheckScreen
+import com.vex.security.ui.components.VexBottomNavBar
+import com.vex.security.ui.dashboard.SocDashboardScreen
+import com.vex.security.ui.home.HomeScreen
+import com.vex.security.ui.locker.VexLockerScreen
+import com.vex.security.ui.reports.ThreatListScreen
+import com.vex.security.ui.scanner.AiPhotoCheckScreen
+import com.vex.security.ui.scanner.AiVideoCheckScreen
+import com.vex.security.ui.scanner.CameraScanScreen
+import com.vex.security.ui.scanner.FileScanScreen
+import com.vex.security.ui.scanner.NoMetadataCheckScreen
+import com.vex.security.ui.scanner.PhoneCheckScreen
+import com.vex.security.ui.scanner.QrCheckScreen
+import com.vex.security.ui.scanner.UrlScanScreen
 import com.vex.security.ui.settings.SettingsScreen
 import com.vex.security.ui.telecom.BombShieldScreen
-import com.vex.security.ui.threats.ThreatListScreen
-
-sealed class Screen(val route: String, val title: String, val icon: ImageVector) {
-    object Home : Screen("home", "Home", Icons.Default.Home)
-    object Browser : Screen("browser", "VB", Icons.Default.Shield)
-    object Reports : Screen("reports", "Reports", Icons.Default.Layers)
-    object Dashboard : Screen("dashboard", "Dashboard", Icons.Default.BarChart)
-    object Settings : Screen("settings", "Settings", Icons.Default.Settings)
-    object BombShield : Screen("bomb_shield", "Bomb Shield", Icons.Default.Shield)
-    object ApkCheck : Screen("apk_check", "APK Check", Icons.Default.Security)
-    object AppScanDetail : Screen("app_scan_detail", "App Scan Detail", Icons.Default.Security)
-    object FileScan : Screen("file_scan", "File Scan", Icons.Default.Description)
-    object QrCheck : Screen("qr_check", "QR Check", Icons.Default.Security)
-    object AiPhotoCheck : Screen("ai_photo_check", "AI Photo Check", Icons.Default.Security)
-    object AiVideoCheck : Screen("ai_video_check", "AI Video Check", Icons.Default.Videocam)
-    object NoMetadataCheck : Screen("no_metadata_check", "No Metadata Check", Icons.Default.Security)
-    object UsbCheck : Screen("usb_check", "USB Check", Icons.Default.Security)
-    object UrlCheck : Screen("url_check", "URL Check", Icons.Default.Security)
-    object WifiCheck : Screen("wifi_check", "Wi-Fi Check", Icons.Default.Wifi)
-    object PhoneCheck : Screen("phone_check", "Phone Check", Icons.Default.Security)
-}
+import com.vex.security.ui.theme.VexCanvas
+import com.vex.security.ui.usb.UsbOtgCheckScreen
+import com.vex.security.ui.wifi.WifiCheckScreen
 
 @Composable
 fun MainScreen() {
-    val items = listOf(
-        Screen.Home,
-        Screen.Browser,
-        Screen.Reports,
-        Screen.Dashboard,
-        Screen.Settings
-    )
-    var selectedRoute by remember { mutableStateOf(Screen.Home.route) }
+    val backStack = remember { mutableStateListOf("home") }
+    var scannedQrPayload by remember { mutableStateOf<String?>(null) }
 
-    // Intercept physical/gesture Android Back button to return to Home cleanly
-    BackHandler(enabled = selectedRoute != Screen.Home.route) {
-        selectedRoute = Screen.Home.route
+    val currentRoute = backStack.lastOrNull() ?: "home"
+    val rootTabs = remember { setOf("home", "browser", "bomb_shield", "dashboard", "settings") }
+
+    fun navigateTo(route: String) {
+        if (route == currentRoute) return
+        if (route in rootTabs) {
+            backStack.clear()
+            if (route != "home") {
+                backStack.add("home")
+            }
+            backStack.add(route)
+        } else {
+            backStack.add(route)
+        }
     }
 
+    fun popBack() {
+        if (backStack.size > 1) {
+            backStack.removeAt(backStack.lastIndex)
+        }
+    }
+
+    BackHandler(enabled = backStack.size > 1) {
+        popBack()
+    }
+
+    val showBottomBar = currentRoute != "camera_scan"
+
     Scaffold(
+        containerColor = VexCanvas,
+        contentWindowInsets = WindowInsets.statusBars,
         bottomBar = {
-            NavigationBar(
-                containerColor = Color(0xFF241239),
-                tonalElevation = 8.dp
-            ) {
-                items.forEach { screen ->
-                    val isSelected = selectedRoute == screen.route
-                    NavigationBarItem(
-                        icon = {
-                            if (isSelected) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(width = 54.dp, height = 30.dp)
-                                        .background(
-                                            Color(0xFFFF3358),
-                                            RoundedCornerShape(16.dp)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = screen.icon,
-                                        contentDescription = screen.title,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            } else {
-                                Icon(
-                                    imageVector = screen.icon,
-                                    contentDescription = screen.title,
-                                    tint = Color(0xFFA998C4),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        },
-                        label = {
-                            Text(
-                                text = screen.title,
-                                fontSize = 11.sp,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) Color.White else Color(0xFFA998C4)
-                            )
-                        },
-                        selected = isSelected,
-                        onClick = { selectedRoute = screen.route },
-                        colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = Color.Transparent
-                        )
-                    )
-                }
+            if (showBottomBar) {
+                VexBottomNavBar(
+                    currentRoute = currentRoute,
+                    onNavigate = { tabRoute -> navigateTo(tabRoute) }
+                )
             }
         }
     ) { innerPadding ->
-        Surface(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            color = VexVoid
+                .padding(innerPadding)
         ) {
-            when (selectedRoute) {
-                Screen.Home.route -> HomeScreen(
-                    onNavigateToApkCheck = { selectedRoute = Screen.ApkCheck.route },
-                    onNavigateToAiCheck = { selectedRoute = Screen.AiPhotoCheck.route },
-                    onNavigateToAiVideoCheck = { selectedRoute = Screen.AiVideoCheck.route },
-                    onNavigateToNoMetadataCheck = { selectedRoute = Screen.NoMetadataCheck.route },
-                    onNavigateToUsbCheck = { selectedRoute = Screen.UsbCheck.route },
-                    onNavigateToQrCheck = { selectedRoute = Screen.QrCheck.route },
-                    onNavigateToUrlScan = { selectedRoute = Screen.UrlCheck.route },
-                    onNavigateToFileScan = { selectedRoute = Screen.FileScan.route },
-                    onNavigateToPhoneCheck = { selectedRoute = Screen.PhoneCheck.route },
-                    onNavigateToBrowser = { selectedRoute = Screen.Browser.route },
-                    onNavigateToBombShield = { selectedRoute = Screen.BombShield.route },
-                    onNavigateToWifiCheck = { selectedRoute = Screen.WifiCheck.route }
+            when (currentRoute) {
+                "home" -> HomeScreen(
+                    onNavigate = { route -> navigateTo(route) }
                 )
-                Screen.PhoneCheck.route -> PhoneCheckScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "phone_check" -> PhoneCheckScreen(
+                    onBack = { popBack() },
+                    onNavigate = { route -> navigateTo(route) }
                 )
-                Screen.BombShield.route -> BombShieldScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "apk_check" -> ApkCheckScreen(
+                    onBack = { popBack() },
+                    onOpenDetail = { navigateTo("app_scan_detail") }
                 )
-                Screen.FileScan.route -> FileScanScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "app_scan_detail" -> AppScanDetailScreen(
+                    onBack = { popBack() }
                 )
-                Screen.ApkCheck.route -> ApkCheckScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route },
-                    onSelectApkClicked = { selectedRoute = Screen.AppScanDetail.route },
-                    onNavigateToDetail = { selectedRoute = Screen.AppScanDetail.route }
+                "qr_check" -> QrCheckScreen(
+                    initialPayload = scannedQrPayload,
+                    onBack = {
+                        scannedQrPayload = null
+                        popBack()
+                    },
+                    onOpenCamera = { navigateTo("camera_scan") }
                 )
-                Screen.AppScanDetail.route -> AppScanDetailScreen(
-                    onBackPressed = { selectedRoute = Screen.ApkCheck.route },
-                    onSelectApkClicked = { selectedRoute = Screen.ApkCheck.route }
+                "camera_scan" -> CameraScanScreen(
+                    onQrDetected = { payload ->
+                        scannedQrPayload = payload
+                        popBack()
+                    },
+                    onBack = { popBack() }
                 )
-                Screen.QrCheck.route -> QrCheckScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "ai_photo_check" -> AiPhotoCheckScreen(
+                    onBack = { popBack() }
                 )
-                Screen.AiPhotoCheck.route -> AiPhotoCheckScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "ai_video_check" -> AiVideoCheckScreen(
+                    onBack = { popBack() }
                 )
-                Screen.AiVideoCheck.route -> AiVideoCheckScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "wifi_check" -> WifiCheckScreen(
+                    onBack = { popBack() }
                 )
-                Screen.NoMetadataCheck.route -> NoMetadataCheckScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "usb_otg_check" -> UsbOtgCheckScreen(
+                    onBack = { popBack() },
+                    onOpenSettings = { navigateTo("settings") }
                 )
-                Screen.UsbCheck.route -> UsbOtgCheckScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "no_metadata_check" -> NoMetadataCheckScreen(
+                    onBack = { popBack() }
                 )
-                Screen.UrlCheck.route -> UrlScanScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "file_scan" -> FileScanScreen(
+                    onBack = { popBack() }
                 )
-                Screen.WifiCheck.route -> WifiCheckScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "url_scan" -> UrlScanScreen(
+                    onBack = { popBack() }
                 )
-                Screen.Browser.route -> VexBrowserScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "bomb_shield" -> BombShieldScreen(
+                    onBack = { popBack() }
                 )
-                Screen.Reports.route -> ThreatListScreen()
-                Screen.Dashboard.route -> SocDashboardScreen()
-                Screen.Settings.route -> SettingsScreen(
-                    onBackPressed = { selectedRoute = Screen.Home.route }
+                "browser" -> VexBrowserScreen(
+                    onBack = { popBack() }
+                )
+                "vex_locker" -> VexLockerScreen(
+                    onBack = { popBack() }
+                )
+                "dashboard" -> SocDashboardScreen(
+                    onBack = { popBack() },
+                    onNavigate = { route -> navigateTo(route) }
+                )
+                "reports" -> ThreatListScreen(
+                    onBack = { popBack() }
+                )
+                "settings" -> SettingsScreen(
+                    onBack = { popBack() },
+                    onOpenReports = { navigateTo("reports") }
+                )
+                else -> HomeScreen(
+                    onNavigate = { route -> navigateTo(route) }
                 )
             }
         }

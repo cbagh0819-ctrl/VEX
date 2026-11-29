@@ -2,61 +2,53 @@ package com.vex.security.ui.theme
 
 import android.app.Activity
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val VexDarkColorScheme = darkColorScheme(
-    primary = VexCyan,
-    onPrimary = VexVoid,
-    primaryContainer = VexCardElevated,
-    onPrimaryContainer = VexCyan,
-    secondary = VexEmerald,
-    onSecondary = VexVoid,
-    secondaryContainer = VexCardDark,
-    onSecondaryContainer = VexEmerald,
-    tertiary = VexGreenGlow,
-    onTertiary = VexVoid,
+private val VexLightColorScheme = lightColorScheme(
+    primary = VexCrimson,
+    onPrimary = VexWhite,
+    secondary = VexPlum,
+    onSecondary = VexWhite,
+    tertiary = VexEmerald,
+    onTertiary = VexPlum,
+    background = VexCanvas,
+    onBackground = VexTextDark,
+    surface = VexWhite,
+    onSurface = VexTextDark,
+    surfaceVariant = VexPlum,
+    onSurfaceVariant = VexLavender,
     error = VexCrimson,
-    onError = VexTextPrimary,
-    background = VexVoid,
-    onBackground = VexTextPrimary,
-    surface = VexCardDark,
-    onSurface = VexTextPrimary,
-    surfaceVariant = VexCardElevated,
-    onSurfaceVariant = VexTextSecondary,
-    outline = VexCardBorder
+    onError = VexWhite
 )
 
 @Composable
 fun VEXTheme(
-    darkTheme: Boolean = true,
-    // Set dynamicColor to false by default to preserve the high-tech cyber security identity on Android 12+
-    dynamicColor: Boolean = false,
+    darkStatusBar: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = VexDarkColorScheme
-
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            val window = (view.context as? Activity)?.window
-            if (window != null) {
-                window.statusBarColor = VexBackgroundTop.toArgb()
-                window.navigationBarColor = VexNavContainer.toArgb()
-                val insetsController = WindowCompat.getInsetsController(window, view)
-                insetsController.isAppearanceLightStatusBars = false
-                insetsController.isAppearanceLightNavigationBars = false
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            @Suppress("DEPRECATION")
+            window.statusBarColor = if (darkStatusBar) VexPlumDeep.toArgb() else VexCanvas.toArgb()
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = VexPlumNav.toArgb()
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !darkStatusBar
+                isAppearanceLightNavigationBars = false
             }
         }
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
+        colorScheme = VexLightColorScheme,
+        typography = VexTypography,
         content = content
     )
 }

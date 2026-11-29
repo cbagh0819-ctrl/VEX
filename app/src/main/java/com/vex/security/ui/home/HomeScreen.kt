@@ -1,973 +1,387 @@
 package com.vex.security.ui.home
 
-import android.content.pm.PackageManager
-import androidx.compose.animation.*
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.FindInPage
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.ImageSearch
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Usb
+import androidx.compose.material.icons.filled.VideoLibrary
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.vex.security.monitor.AutomaticFileAnalyzer
-import com.vex.security.monitor.StorageScanner
-import com.vex.security.repository.ThreatRepository
-import com.vex.security.scanner.ApkScanManager
-import com.vex.security.scanner.FileScanner
-import com.vex.security.security.ThreatEngine
-import com.vex.security.security.ThreatIndicators
-import com.vex.security.utils.DeviceIdentity
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.vex.security.repository.SocRepository
+import com.vex.security.repository.ThreatEventsRepository
+import com.vex.security.ui.components.VexCyberOwlMascot
+import com.vex.security.ui.components.VexModuleGridCard
+import com.vex.security.ui.components.VexPlumCard
+import com.vex.security.ui.components.VexPlumVerticalDivider
+import com.vex.security.ui.components.VexPrimaryButton
+import com.vex.security.ui.components.VexSectionDivider
+import com.vex.security.ui.theme.VexAmber
+import com.vex.security.ui.theme.VexCanvas
+import com.vex.security.ui.theme.VexCrimson
+import com.vex.security.ui.theme.VexEmerald
+import com.vex.security.ui.theme.VexHairlineLight
+import com.vex.security.ui.theme.VexLavender
+import com.vex.security.ui.theme.VexPlum
+import com.vex.security.ui.theme.VexPlumSurfaceAlt
+import com.vex.security.ui.theme.VexTextDark
+import com.vex.security.ui.theme.VexWhite
 
-private val CoralPink = Color(0xFFFF3358)
-private val DarkPlumCard = Color(0xFF241239)
-private val LavenderText = Color(0xFFA998C4)
-private val EmeraldSafe = Color(0xFF35E08A)
+private data class HomeModuleItem(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val route: String
+)
 
 @Composable
 fun HomeScreen(
-    onNavigateToApkCheck: () -> Unit = {},
-    onNavigateToAiCheck: () -> Unit = {},
-    onNavigateToAiVideoCheck: () -> Unit = {},
-    onNavigateToNoMetadataCheck: () -> Unit = {},
-    onNavigateToUsbCheck: () -> Unit = {},
-    onNavigateToQrCheck: () -> Unit = {},
-    onNavigateToFileScan: () -> Unit = {},
-    onNavigateToUrlScan: () -> Unit = {},
-    onNavigateToPhoneCheck: () -> Unit = {},
-    onNavigateToBrowser: () -> Unit = {},
-    onNavigateToBombShield: () -> Unit = {},
-    onNavigateToWifiCheck: () -> Unit = {}
+    onNavigate: (String) -> Unit
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    var activeAlertCount by remember { mutableIntStateOf(0) }
+    var warnCount by remember { mutableIntStateOf(0) }
+    var latestActivityTitle by remember { mutableStateOf("No threats detected today") }
 
-    var scanning by remember { mutableStateOf(false) }
-    var riskStatus by remember { mutableStateOf("SAFE") }
-    var riskColor by remember { mutableStateOf(EmeraldSafe) }
-    var riskMessage by remember { mutableStateOf("Everything is good\nNo threats detected") }
-    var lastScanText by remember { mutableStateOf("JUST NOW") }
-
-    val startQuickScan = {
-        if (!scanning) {
-            scanning = true
-            riskMessage = "Scanning storage & applications..."
-            scope.launch {
-                val files = withContext(Dispatchers.IO) {
-                    StorageScanner.getRecentFiles(context)
-                }
-
-                delay(900)
-
-                var maxScore = 0
-                val foundThreatIndicators = mutableListOf<String>()
-                var mostThreateningItem = ""
-
-                // 1. Scan storage files with AutomaticFileAnalyzer
-                for (file in files) {
-                    val metadata = FileScanner.scanFile(context, file.uri, "QUICK_SCAN")
-                    val indicators = AutomaticFileAnalyzer.analyze(metadata)
-                    val analysis = ThreatEngine.analyze(indicators, context)
-                    if (analysis.riskScore > maxScore) {
-                        maxScore = analysis.riskScore
-                        mostThreateningItem = metadata.fileName
-                        foundThreatIndicators.clear()
-                        foundThreatIndicators.addAll(indicators)
-                    }
-                }
-
-                // 2. Scan installed third-party apps
-                try {
-                    val pm = context.packageManager
-                    val pkgs = pm.getInstalledPackages(PackageManager.GET_PERMISSIONS)
-                    for (pkg in pkgs) {
-                        val isSystem = (pkg.applicationInfo != null &&
-                            (pkg.applicationInfo!!.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0)
-                        if (isSystem && (pkg.packageName.startsWith("android") || pkg.packageName.startsWith("com.android"))) {
-                            continue
-                        }
-                        val appResult = ApkScanManager.scanInstalledPackage(context, pkg)
-                        if (appResult.riskScore > maxScore) {
-                            maxScore = appResult.riskScore
-                            mostThreateningItem = appResult.packageName ?: "Suspicious App"
-                            foundThreatIndicators.clear()
-                            foundThreatIndicators.addAll(appResult.indicators)
-                        }
-                    }
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-
-                when {
-                    maxScore >= 75 -> {
-                        riskStatus = "QUARANTINE"
-                        riskColor = CoralPink
-                        riskMessage = "Harmful threat: $mostThreateningItem\nImmediate action required."
-                    }
-                    maxScore >= 50 -> {
-                        riskStatus = "BLOCK"
-                        riskColor = Color(0xFFFF9F43)
-                        riskMessage = "Suspicious item: $mostThreateningItem\nThreat blocked."
-                    }
-                    maxScore >= 25 -> {
-                        riskStatus = "WARN"
-                        riskColor = Color(0xFFFFD166)
-                        riskMessage = "Warning: Review activity for $mostThreateningItem"
-                    }
-                    else -> {
-                        riskStatus = "SAFE"
-                        riskColor = EmeraldSafe
-                        riskMessage = "Everything is good\nNo threats detected across storage & apps."
-                    }
-                }
-
-                scanning = false
-                lastScanText = "JUST NOW"
-
-                try {
-                    ThreatRepository.sendThreatEvent(
-                        context = context,
-                        deviceId = DeviceIdentity.getDeviceId(context),
-                        threatType = "FILE",
-                        riskScore = if (maxScore > 0) maxScore else 5,
-                        riskLevel = riskStatus,
-                        action = if (riskStatus == "SAFE") "ALLOW" else riskStatus,
-                        status = if (riskStatus == "SAFE") "RESOLVED" else "OPEN",
-                        indicators = if (foundThreatIndicators.isNotEmpty()) foundThreatIndicators else listOf(ThreatIndicators.CLEAN_FILE),
-                        source = "STANDALONE_QUICK_SCAN",
-                        explanation = riskMessage.replace("\n", " "),
-                        recommendation = if (maxScore >= 50) "Action required" else "Device verified secure"
-                    )
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
+    LaunchedEffect(Unit) {
+        val summary = runCatching { SocRepository.getSummary(context) }.getOrNull()
+        if (summary != null) {
+            val quarantine = (summary["quarantine"] as? Number)?.toInt() ?: 0
+            val block = (summary["block"] as? Number)?.toInt() ?: 0
+            val warn = (summary["warn"] as? Number)?.toInt() ?: 0
+            activeAlertCount = quarantine + block
+            warnCount = warn
+        }
+        val events = runCatching { ThreatEventsRepository.getEvents(context) }.getOrNull()
+        val firstReal = events?.firstOrNull()
+        if (firstReal != null) {
+            val type = (firstReal["threat_type"] as? String ?: "SYSTEM_CHECK").replace('_', ' ')
+            val level = (firstReal["risk_level"] as? String ?: "SAFE").uppercase()
+            val score = (firstReal["risk_score"] as? Number)?.toInt() ?: 0
+            latestActivityTitle = if (type == "SYSTEM INITIALIZE" && activeAlertCount == 0) {
+                "No threats detected today • Engine 100% active"
+            } else {
+                "$type • Score $score ($level)"
             }
         }
+    }
+
+    val isSafe = activeAlertCount == 0 && warnCount == 0
+    val riskHeadline = when {
+        activeAlertCount > 0 -> "CRITICAL"
+        warnCount > 0 -> "CAUTION"
+        else -> "SAFE"
+    }
+    val riskColor = when {
+        activeAlertCount > 0 -> VexCrimson
+        warnCount > 0 -> VexAmber
+        else -> VexEmerald
+    }
+    val riskSubtext = when {
+        activeAlertCount > 0 -> "$activeAlertCount high-risk event(s) intercepted"
+        warnCount > 0 -> "$warnCount advisory item(s) to review"
+        else -> "Everything is good • No threats detected"
+    }
+
+    val modules = remember {
+        listOf(
+            HomeModuleItem("APK CHECK", "Scan and analyze apps", Icons.Default.Android, "apk_check"),
+            HomeModuleItem("QR PHOTOS CHECK", "Scan QR codes from camera", Icons.Default.QrCodeScanner, "qr_check"),
+            HomeModuleItem("PHOTO SCAN", "Check for hidden threats", Icons.Default.ImageSearch, "ai_photo_check"),
+            HomeModuleItem("VIDEO SCAN", "Analyze videos for risks", Icons.Default.VideoLibrary, "ai_video_check"),
+            HomeModuleItem("WI-FI CHECK", "Scan Wi-Fi & check safety", Icons.Default.Wifi, "wifi_check"),
+            HomeModuleItem("USB / OTG CHECK", "Scan external USB storage", Icons.Default.Usb, "usb_otg_check"),
+            HomeModuleItem("NO METADATA", "Audit hidden EXIF & GPS", Icons.Default.PrivacyTip, "no_metadata_check"),
+            HomeModuleItem("FILE DEEP SCAN", "Inspect payloads & hashes", Icons.Default.FindInPage, "file_scan"),
+            HomeModuleItem("URL CHECK", "Detect phishing & bad links", Icons.Default.Link, "url_scan"),
+            HomeModuleItem("BOMB SHIELD", "Stop SMS & call floods", Icons.Default.Shield, "bomb_shield"),
+            HomeModuleItem("VEX BROWSER", "Zero-trace DoH browsing", Icons.Default.Public, "browser"),
+            HomeModuleItem("VEX LOCKER", "AES-256 encrypted vault", Icons.Default.Lock, "vex_locker")
+        )
     }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF140D1E),
-                        Color(0xFF1B1126),
-                        Color(0xFF100818)
-                    )
-                )
-            )
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .background(VexCanvas),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Top Header Bar (Matching design)
+        // 1. Top Brand Bar + Notification Bell
         item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp, bottom = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Left: VEX Logo + CYBER GUARD Pill + Divider
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Column(horizontalAlignment = Alignment.Start) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = "VE",
-                                color = Color.White,
-                                fontSize = 30.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = (-1).sp
-                            )
-                            Text(
-                                text = "X",
-                                color = CoralPink,
-                                fontSize = 30.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = (-1).sp
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .background(DarkPlumCard, RoundedCornerShape(12.dp))
-                                .padding(horizontal = 7.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = "CYBER GUARD",
-                                color = Color.White,
-                                fontSize = 8.5.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 1.sp
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .width(1.5.dp)
-                            .height(28.dp)
-                            .background(Color(0xFF381A56))
-                    )
-                }
-
-                // Right: Two Badges (STANDALONE & Device Protected)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    // Badge 1: 🛡️ STANDALONE Pill
-                    Box(
-                        modifier = Modifier
-                            .background(DarkPlumCard, RoundedCornerShape(20.dp))
-                            .border(1.dp, Color(0xFF381A56), RoundedCornerShape(20.dp))
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .background(EmeraldSafe, CircleShape)
-                            )
-                            Text(
-                                text = "ON-DEVICE",
-                                color = Color.White,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 0.5.sp
-                            )
-                        }
-                    }
-
-                    // Badge 2: 🛡️ Device Protected
-                    Box(
-                        modifier = Modifier
-                            .border(1.5.dp, CoralPink, RoundedCornerShape(20.dp))
-                            .background(Color(0xFF1E0E30), RoundedCornerShape(20.dp))
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = "Protected",
-                                tint = CoralPink,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = if (riskStatus == "SAFE") "Device Protected" else "Threat Alert",
-                                color = CoralPink,
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // 2. Hero Mascot Card ("YOUR DEVICE RISK // SAFE")
-        item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp)),
-                shape = RoundedCornerShape(26.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkPlumCard),
-                elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Left: Mascot Robot
-                        Box(
-                            modifier = Modifier.size(width = 120.dp, height = 115.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            RobotMascot(modifier = Modifier.fillMaxSize())
-                        }
-
-                        // Right: Risk Status & Quick Action
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .padding(start = 12.dp)
-                        ) {
-                            Text(
-                                text = "YOUR DEVICE RISK",
-                                color = LavenderText,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 1.sp
-                            )
-
-                            Spacer(modifier = Modifier.height(2.dp))
-
-                            Text(
-                                text = riskStatus,
-                                color = Color.White,
-                                fontSize = 34.sp,
-                                fontWeight = FontWeight.Black,
-                                fontStyle = FontStyle.Italic,
-                                letterSpacing = 1.sp
-                            )
-
-                            Spacer(modifier = Modifier.height(4.dp))
-
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = "Check",
-                                    tint = CoralPink,
-                                    modifier = Modifier.size(15.dp)
-                                )
-                                Text(
-                                    text = if (riskStatus == "SAFE") "No threats detected" else "Action required",
-                                    color = Color.White,
-                                    fontSize = 11.5.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Bottom Row: Last Scan Pill + Quick Scan Button
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Left: Last Scan Box
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .border(1.dp, Color(0xFF381A56), RoundedCornerShape(14.dp))
-                                .background(Color(0xFF1A0C2B), RoundedCornerShape(14.dp))
-                                .padding(horizontal = 12.dp, vertical = 9.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CalendarToday,
-                                    contentDescription = "Calendar",
-                                    tint = CoralPink,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Column {
-                                    Text(
-                                        text = "Last Scan",
-                                        color = LavenderText,
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Normal
-                                    )
-                                    Text(
-                                        text = lastScanText,
-                                        color = Color.White,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Black
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        // Right: QUICK SCAN Red Button
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .background(CoralPink, RoundedCornerShape(14.dp))
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable { startQuickScan() }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (scanning) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(16.dp),
-                                        color = Color.White,
-                                        strokeWidth = 2.dp
-                                    )
-                                    Text(
-                                        text = "SCANNING...",
-                                        color = Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Black
-                                    )
-                                }
-                            } else {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.PlayArrow,
-                                        contentDescription = "Play",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Text(
-                                        text = "QUICK SCAN",
-                                        color = Color.White,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Black,
-                                        letterSpacing = 0.5.sp
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // 3. Middle Callout Banner ("CHECK YOUR PHONE") -> Opens PhoneCheckScreen
-        item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(24.dp))
-                    .clickable { onNavigateToPhoneCheck() },
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(
-                            Brush.horizontalGradient(
-                                colors = listOf(CoralPink, Color(0xFFFF486C))
-                            )
-                        )
-                        .padding(horizontal = 18.dp, vertical = 18.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier.size(width = 58.dp, height = 58.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            PhoneScanIllustration(modifier = Modifier.fillMaxSize())
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "CHECK YOUR PHONE",
-                                color = Color.White,
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Black,
-                                fontStyle = FontStyle.Italic,
-                                letterSpacing = 0.5.sp
-                            )
-                            Spacer(modifier = Modifier.height(3.dp))
-                            Text(
-                                text = "Tap to run full 5-pillar on-device audit",
-                                color = Color.White.copy(alpha = 0.95f),
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .size(34.dp)
-                                .background(Color.White.copy(alpha = 0.25f), CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ChevronRight,
-                                contentDescription = "Start Audit",
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        // 4. Feature Grid (6 Rows, matching user screenshot style exactly)
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Row 1: APK CHECK & QR PHOTOS CHECK
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Android,
-                            title = "APK CHECK",
-                            subtitle = "Scan and analyze apps",
-                            onClick = onNavigateToApkCheck
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.QrCode,
-                            title = "QR PHOTOS CHECK",
-                            subtitle = "Scan QR codes from camera",
-                            onClick = onNavigateToQrCheck
-                        )
-                    }
-                }
-
-                // Row 2: PHOTO SCAN & VIDEO SCAN
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Image,
-                            title = "PHOTO SCAN",
-                            subtitle = "Check for hidden threats",
-                            onClick = onNavigateToAiCheck
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Videocam,
-                            title = "VIDEO SCAN",
-                            subtitle = "Analyze videos for risks",
-                            onClick = onNavigateToAiVideoCheck
-                        )
-                    }
-                }
-
-                // Row 3: WI-FI CHECK & USB / OTG CHECK (Prominently visible)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Wifi,
-                            title = "WI-FI CHECK",
-                            subtitle = "Inspect network & rogue APs",
-                            onClick = onNavigateToWifiCheck
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Usb,
-                            title = "USB / OTG CHECK",
-                            subtitle = "Scan external USB storage",
-                            onClick = onNavigateToUsbCheck
-                        )
-                    }
-                }
-
-                // Row 4: URL CHECK & FILE DEEP SCAN
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Language,
-                            title = "URL CHECK",
-                            subtitle = "Detect malicious web links",
-                            onClick = onNavigateToUrlScan
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.FolderOpen,
-                            title = "FILE DEEP SCAN",
-                            subtitle = "Scan any file for malware",
-                            onClick = onNavigateToFileScan
-                        )
-                    }
-                }
-
-                // Row 5: VEX BROWSER & BOMB SHIELD
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Shield,
-                            title = "VEX BROWSER",
-                            subtitle = "Zero login, incognito shield",
-                            onClick = onNavigateToBrowser
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Phone,
-                            title = "BOMB SHIELD",
-                            subtitle = "Auto block flood SMS & calls",
-                            onClick = onNavigateToBombShield
-                        )
-                    }
-                }
-
-                // Row 6: NO METADATA & PHONE AUDIT
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.Description,
-                            title = "NO METADATA",
-                            subtitle = "Find missing metadata photos",
-                            onClick = onNavigateToNoMetadataCheck
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        FeatureItem(
-                            icon = Icons.Default.PhoneAndroid,
-                            title = "PHONE AUDIT",
-                            subtitle = "Root & OS security scan",
-                            onClick = onNavigateToPhoneCheck
-                        )
-                    }
-                }
-            }
-        }
-
-        // 5. Recent Activity Card (Matching user screenshot)
-        item {
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .clickable { onNavigateToPhoneCheck() },
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = DarkPlumCard),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .background(CoralPink, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.History,
-                                contentDescription = "Activity",
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = "RECENT ACTIVITY",
-                                color = Color.White,
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Black,
-                                fontStyle = FontStyle.Italic
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = "No threats detected today",
-                                color = LavenderText,
-                                fontSize = 10.sp
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(32.dp)
-                            .background(CoralPink, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = "Open",
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(30.dp))
-        }
-    }
-}
-
-/**
- * 2-Column Action Feature Card styled exactly to the design reference:
- * Dark plum card (#241239), white icon, coral circular chevron button (#FF3358), bold italic white title, soft lavender subtitle.
- */
-@Composable
-fun FeatureItem(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(118.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .clickable { onClick() },
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = DarkPlumCard),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.SpaceBetween
-        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = title,
-                    tint = Color.White,
-                    modifier = Modifier.size(28.dp)
-                )
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = "VEX",
+                        color = VexCrimson,
+                        fontWeight = FontWeight.Black,
+                        fontStyle = FontStyle.Italic,
+                        fontSize = 30.sp,
+                        letterSpacing = 1.sp
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "CYBER GUARD",
+                        color = VexTextDark,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontStyle = FontStyle.Italic,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(bottom = 5.dp)
+                    )
+                }
 
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
-                        .background(CoralPink, CircleShape),
+                        .size(42.dp)
+                        .clip(CircleShape)
+                        .clickable { onNavigate("reports") },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = "Open",
-                        tint = Color.White,
-                        modifier = Modifier.size(20.dp)
+                    Surface(
+                        shape = CircleShape,
+                        color = VexPlum,
+                        border = BorderStroke(1.dp, VexHairlineLight),
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.Notifications,
+                                contentDescription = "Security Alerts",
+                                tint = VexWhite,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    if (activeAlertCount > 0 || warnCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = (-3).dp, y = 4.dp)
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(VexCrimson)
+                        )
+                    }
+                }
+            }
+        }
+
+        // 2. Hero Risk Card with Cyber-Owl Mascot & ⚡ QUICK CLEAN SCAN
+        item {
+            VexPlumCard(
+                cornerRadius = 22.dp,
+                showWaveGlow = true,
+                waveColor = riskColor
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        VexCyberOwlMascot(
+                            modifier = Modifier.size(88.dp),
+                            isSafe = isSafe
+                        )
+
+                        Spacer(modifier = Modifier.width(12.dp))
+                        VexPlumVerticalDivider(height = 76.dp)
+                        Spacer(modifier = Modifier.width(14.dp))
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "YOUR DEVICE RISK",
+                                color = VexLavender,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp,
+                                letterSpacing = 0.8.sp
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = riskHeadline,
+                                    color = riskColor,
+                                    fontWeight = FontWeight.Black,
+                                    fontStyle = FontStyle.Italic,
+                                    fontSize = 30.sp
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Icon(
+                                    imageVector = if (isSafe) Icons.Default.CheckCircle else Icons.Default.Warning,
+                                    contentDescription = null,
+                                    tint = riskColor,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Text(
+                                text = riskSubtext,
+                                color = VexWhite.copy(alpha = 0.86f),
+                                fontSize = 11.5.sp,
+                                lineHeight = 15.sp,
+                                maxLines = 2
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    VexPrimaryButton(
+                        text = "QUICK CLEAN SCAN",
+                        icon = Icons.Default.Bolt,
+                        onClick = { onNavigate("phone_check") }
                     )
                 }
             }
+        }
 
-            Column {
-                Text(
-                    text = title,
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Black,
-                    fontStyle = FontStyle.Italic
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    color = LavenderText,
-                    fontSize = 10.sp,
-                    maxLines = 1
-                )
+        // 3. Security Modules Section Label
+        item {
+            VexSectionDivider(label = "SECURITY MODULES")
+        }
+
+        // 4. 2-Column Grid of All 12 Security Modules
+        val rows = modules.chunked(2)
+        items(rows.size) { rowIndex ->
+            val pair = rows[rowIndex]
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                pair.forEach { mod ->
+                    VexModuleGridCard(
+                        icon = mod.icon,
+                        title = mod.title,
+                        subtitle = mod.subtitle,
+                        onClick = { onNavigate(mod.route) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (pair.size == 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
             }
         }
-    }
-}
 
-/**
- * Cute vector drawing of Cyber Robot Mascot with shield
- */
-@Composable
-fun RobotMascot(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
+        // 5. Bottom Wide Card: RECENT ACTIVITY -> Reports
+        item {
+            VexPlumCard(
+                cornerRadius = 18.dp,
+                onClick = { onNavigate("reports") }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = VexPlumSurfaceAlt,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Default.History,
+                                contentDescription = "Recent Activity",
+                                tint = VexCrimson,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
 
-        val headCenter = Offset(w * 0.45f, h * 0.42f)
-        val headRadius = w * 0.30f
+                    Spacer(modifier = Modifier.width(12.dp))
+                    VexPlumVerticalDivider(height = 36.dp)
+                    Spacer(modifier = Modifier.width(12.dp))
 
-        // Cute antenna
-        drawLine(
-            color = Color.White,
-            start = Offset(headCenter.x, headCenter.y - headRadius),
-            end = Offset(headCenter.x, headCenter.y - headRadius * 1.45f),
-            strokeWidth = 6f,
-            cap = StrokeCap.Round
-        )
-        drawCircle(
-            color = CoralPink,
-            radius = headRadius * 0.18f,
-            center = Offset(headCenter.x, headCenter.y - headRadius * 1.45f)
-        )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "RECENT ACTIVITY",
+                            color = VexWhite,
+                            fontWeight = FontWeight.Black,
+                            fontStyle = FontStyle.Italic,
+                            fontSize = 13.5.sp
+                        )
+                        Text(
+                            text = latestActivityTitle,
+                            color = VexLavender,
+                            fontSize = 11.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
 
-        // Head
-        drawCircle(
-            color = Color.White,
-            radius = headRadius,
-            center = headCenter
-        )
-
-        // Visor
-        drawRoundRect(
-            color = DarkPlumCard,
-            topLeft = Offset(headCenter.x - headRadius * 0.72f, headCenter.y - headRadius * 0.42f),
-            size = Size(headRadius * 1.44f, headRadius * 0.72f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(headRadius * 0.32f)
-        )
-
-        // Happy Cyan eyes
-        drawCircle(
-            color = Color(0xFF00FFE0),
-            radius = headRadius * 0.14f,
-            center = Offset(headCenter.x - headRadius * 0.35f, headCenter.y - headRadius * 0.06f)
-        )
-        drawCircle(
-            color = Color(0xFF00FFE0),
-            radius = headRadius * 0.14f,
-            center = Offset(headCenter.x + headRadius * 0.35f, headCenter.y - headRadius * 0.06f)
-        )
-
-        // Cute smile arc
-        drawArc(
-            color = CoralPink,
-            startAngle = 10f,
-            sweepAngle = 160f,
-            useCenter = false,
-            topLeft = Offset(headCenter.x - headRadius * 0.35f, headCenter.y + headRadius * 0.12f),
-            size = Size(headRadius * 0.70f, headRadius * 0.38f),
-            style = Stroke(width = 5f, cap = StrokeCap.Round)
-        )
-
-        // Little body
-        drawRoundRect(
-            color = Color.White,
-            topLeft = Offset(headCenter.x - headRadius * 0.65f, headCenter.y + headRadius * 0.78f),
-            size = Size(headRadius * 1.30f, headRadius * 0.70f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(headRadius * 0.35f)
-        )
-
-        // Coral chest collar
-        drawRoundRect(
-            color = CoralPink,
-            topLeft = Offset(headCenter.x - headRadius * 0.50f, headCenter.y + headRadius * 0.76f),
-            size = Size(headRadius * 1.00f, headRadius * 0.16f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(headRadius * 0.1f)
-        )
-
-        // Shield on right
-        val shieldCenter = Offset(w * 0.80f, h * 0.68f)
-        val sW = w * 0.34f
-        val sH = h * 0.36f
-
-        val shieldPath = Path().apply {
-            moveTo(shieldCenter.x, shieldCenter.y - sH * 0.48f)
-            lineTo(shieldCenter.x + sW * 0.48f, shieldCenter.y - sH * 0.30f)
-            quadraticTo(shieldCenter.x + sW * 0.45f, shieldCenter.y + sH * 0.15f, shieldCenter.x, shieldCenter.y + sH * 0.50f)
-            quadraticTo(shieldCenter.x - sW * 0.45f, shieldCenter.y + sH * 0.15f, shieldCenter.x - sW * 0.48f, shieldCenter.y - sH * 0.30f)
-            close()
+                    Surface(
+                        shape = CircleShape,
+                        color = VexCrimson,
+                        modifier = Modifier.size(30.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = VexWhite,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+            }
         }
 
-        drawPath(path = shieldPath, color = Color.White)
-
-        val innerPath = Path().apply {
-            moveTo(shieldCenter.x, shieldCenter.y - sH * 0.42f)
-            lineTo(shieldCenter.x + sW * 0.40f, shieldCenter.y - sH * 0.26f)
-            quadraticTo(shieldCenter.x + sW * 0.38f, shieldCenter.y + sH * 0.12f, shieldCenter.x, shieldCenter.y + sH * 0.44f)
-            quadraticTo(shieldCenter.x - sW * 0.38f, shieldCenter.y + sH * 0.12f, shieldCenter.x - sW * 0.40f, shieldCenter.y - sH * 0.26f)
-            close()
-        }
-        drawPath(path = innerPath, color = CoralPink)
-
-        // Checkmark inside shield
-        val checkPath = Path().apply {
-            moveTo(shieldCenter.x - sW * 0.16f, shieldCenter.y - sH * 0.02f)
-            lineTo(shieldCenter.x - sW * 0.03f, shieldCenter.y + sH * 0.12f)
-            lineTo(shieldCenter.x + sW * 0.18f, shieldCenter.y - sH * 0.12f)
-        }
-        drawPath(path = checkPath, color = Color.White, style = Stroke(width = 6f, cap = StrokeCap.Round))
-    }
-}
-
-/**
- * Vector drawing of phone outline with magnifying glass lens inside
- */
-@Composable
-fun PhoneScanIllustration(modifier: Modifier = Modifier) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-
-        val phoneLeft = w * 0.15f
-        val phoneTop = h * 0.08f
-        val phoneW = w * 0.60f
-        val phoneH = h * 0.82f
-
-        drawRoundRect(
-            color = Color.White,
-            topLeft = Offset(phoneLeft, phoneTop),
-            size = Size(phoneW, phoneH),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(18f),
-            style = Stroke(width = 6f)
-        )
-
-        val magCenter = Offset(phoneLeft + phoneW * 0.50f, phoneTop + phoneH * 0.46f)
-        val magRadius = phoneW * 0.28f
-
-        drawCircle(
-            color = Color.White,
-            radius = magRadius,
-            center = magCenter,
-            style = Stroke(width = 6f)
-        )
-
-        val handleStart = Offset(magCenter.x + magRadius * 0.68f, magCenter.y + magRadius * 0.68f)
-        val handleEnd = Offset(handleStart.x + magRadius * 0.70f, handleStart.y + magRadius * 0.70f)
-        drawLine(
-            color = Color.White,
-            start = handleStart,
-            end = handleEnd,
-            strokeWidth = 7f,
-            cap = StrokeCap.Round
-        )
+        item { Spacer(modifier = Modifier.height(6.dp)) }
     }
 }

@@ -1,236 +1,179 @@
 package com.vex.security.ui.splash
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vex.security.data.AssetDbStatus
+import com.vex.security.telecom.BombShieldManager
+import com.vex.security.ui.components.VexCyberOwlMascot
+import com.vex.security.ui.components.VexDiagonalRibbonBackground
+import com.vex.security.ui.theme.VexCrimson
+import com.vex.security.ui.theme.VexHairlineLight
+import com.vex.security.ui.theme.VexPlum
+import com.vex.security.ui.theme.VexTextDark
+import com.vex.security.ui.theme.VexTextMuted
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 @Composable
-fun SplashScreen(onSplashFinished: () -> Unit) {
-    var progress by remember { mutableStateOf(0f) }
+fun SplashScreen(onFinished: () -> Unit) {
+    val context = LocalContext.current
+    var targetProgress by remember { mutableFloatStateOf(0.15f) }
+    var statusText by remember { mutableStateOf("INITIALIZING SECURITY ENGINE...") }
+
+    val animatedProgress by animateFloatAsState(
+        targetValue = targetProgress,
+        animationSpec = tween(durationMillis = 420),
+        label = "splashProgress"
+    )
 
     LaunchedEffect(Unit) {
-        val startTime = System.currentTimeMillis()
-        while (progress < 1f) {
-            val elapsed = (System.currentTimeMillis() - startTime).toFloat()
-            progress = (elapsed / 2000f).coerceIn(0f, 1f)
-            delay(16)
+        withContext(Dispatchers.IO) {
+            runCatching { BombShieldManager.init(context) }
         }
-        delay(300)
-        onSplashFinished()
+        statusText = "VERIFYING THREAT SIGNATURES..."
+        targetProgress = 0.42f
+        delay(350)
+
+        withContext(Dispatchers.IO) {
+            AssetDbStatus.isPhishingDbReady(context)
+            AssetDbStatus.isSpamDbReady(context)
+            AssetDbStatus.isUsbDbReady(context)
+            AssetDbStatus.isMalwareHashDbReady(context)
+        }
+        statusText = "ARMING ZERO-TRUST TELECOM SHIELD..."
+        targetProgress = 0.78f
+        delay(350)
+
+        statusText = "VEX ENGINE ACTIVE • READY"
+        targetProgress = 1.0f
+        delay(420)
+        onFinished()
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF03141C),
-                        Color(0xFF01080C),
-                        Color(0xFF000305)
-                    )
-                )
-            )
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
+    VexDiagonalRibbonBackground {
         Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .systemBarsPadding()
+                .padding(horizontal = 28.dp, vertical = 32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxHeight()
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // Center Logo & Shield Section
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Glowing Shield Container
-                Box(
-                    modifier = Modifier.size(160.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(150.dp)
-                            .border(
-                                width = 1.5.dp,
-                                brush = Brush.sweepGradient(
-                                    listOf(
-                                        Color(0xFF00FFE0),
-                                        Color(0xFF005566),
-                                        Color(0xFF00FFE0)
-                                    )
-                                ),
-                                shape = RoundedCornerShape(50)
-                            )
-                    )
+            // Center Brand Hero: Cyber Owl Mascot holding V-Shield + Wordmarks
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                VexCyberOwlMascot(
+                    modifier = Modifier.size(164.dp),
+                    isSafe = true,
+                    animatePulse = true
+                )
 
-                    Icon(
-                        imageVector = Icons.Default.Security,
-                        contentDescription = "Shield Logo",
-                        modifier = Modifier.size(90.dp),
-                        tint = Color(0xFF00FFE0)
-                    )
-
-                    Text(
-                        text = "V",
-                        color = Color(0xFFE0FFFF),
-                        fontSize = 48.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
                 Text(
                     text = "VEX",
-                    color = Color(0xFF00FFE0),
-                    fontSize = 54.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 6.sp
+                    color = VexCrimson,
+                    fontWeight = FontWeight.Black,
+                    fontStyle = FontStyle.Italic,
+                    fontSize = 48.sp,
+                    letterSpacing = 2.sp
                 )
 
                 Text(
                     text = "CYBER GUARD",
-                    color = Color(0xFFA0B0C0),
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 4.sp
+                    color = VexTextDark,
+                    fontWeight = FontWeight.Black,
+                    fontStyle = FontStyle.Italic,
+                    fontSize = 18.sp,
+                    letterSpacing = 3.sp
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    HorizontalDivider(
-                        color = Color(0xFF005566),
-                        thickness = 1.dp,
-                        modifier = Modifier.width(60.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .background(Color(0xFF00FFE0), shape = RoundedCornerShape(50))
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    HorizontalDivider(
-                        color = Color(0xFF005566),
-                        thickness = 1.dp,
-                        modifier = Modifier.width(60.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "YOUR ANDROID SECURITY SHIELD",
-                    color = Color(0xFF608090),
+                    text = "— YOUR ANDROID SECURITY SHIELD —",
+                    color = VexTextMuted,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
-                    letterSpacing = 2.sp
+                    letterSpacing = 1.1.sp,
+                    textAlign = TextAlign.Center
                 )
             }
 
-            // Bottom Progress Bar & Action Icons Section
+            // Bottom Engine Initialization Meter
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(0.85f)
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color(0xFF0A1F28)),
-                    contentAlignment = Alignment.CenterStart
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(progress)
-                            .height(8.dp)
-                            .clip(RoundedCornerShape(50))
-                            .background(
-                                Brush.horizontalGradient(
-                                    listOf(Color(0xFF008888), Color(0xFF00FFE0))
-                                )
-                            )
+                    Text(
+                        text = statusText,
+                        color = VexPlum,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontStyle = FontStyle.Italic,
+                        fontSize = 11.sp,
+                        letterSpacing = 0.5.sp
+                    )
+                    Text(
+                        text = "${(animatedProgress * 100).toInt()}%",
+                        color = VexCrimson,
+                        fontWeight = FontWeight.Black,
+                        fontStyle = FontStyle.Italic,
+                        fontSize = 12.sp
                     )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                Text(
-                    text = "${(progress * 100).toInt()}%",
-                    color = Color(0xFF00FFE0),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold
+                LinearProgressIndicator(
+                    progress = { animatedProgress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(8.dp)
+                        .clip(RoundedCornerShape(50)),
+                    color = VexCrimson,
+                    trackColor = VexHairlineLight,
+                    strokeCap = StrokeCap.Round
                 )
-
-                Spacer(modifier = Modifier.height(28.dp))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceAround
-                ) {
-                    ActionBottomItem(icon = Icons.Default.Search, label = "SCAN")
-                    ActionBottomItem(icon = Icons.Default.Security, label = "DETECT")
-                    ActionBottomItem(icon = Icons.Default.Lock, label = "ANALYZE")
-                    ActionBottomItem(icon = Icons.Default.Settings, label = "PROTECT")
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
-    }
-}
-
-@Composable
-fun ActionBottomItem(icon: ImageVector, label: String) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .size(50.dp)
-                .border(1.dp, Color(0xFF005566), RoundedCornerShape(12.dp))
-                .background(Color(0xFF0A141A), RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = Color(0xFF00FFE0),
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = label,
-            color = Color(0xFF80A0B0),
-            fontSize = 10.sp,
-            letterSpacing = 1.sp
-        )
     }
 }

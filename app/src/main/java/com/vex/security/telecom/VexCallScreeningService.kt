@@ -12,6 +12,7 @@ class VexCallScreeningService : CallScreeningService() {
         val shouldBlock = BombShieldManager.shouldBlockCall(number)
 
         if (shouldBlock) {
+            BombShieldManager.recordBlockedCall(applicationContext)
             response
                 .setDisallowCall(true)
                 .setRejectCall(true)

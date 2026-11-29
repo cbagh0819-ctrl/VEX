@@ -1,367 +1,467 @@
 package com.vex.security.ui.settings
 
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.PrivacyTip
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Usb
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vex.security.data.AssetDbStatus
+import com.vex.security.db.VexDatabase
 import com.vex.security.notification.AlarmPlayer
-import com.vex.security.notification.SecurityNotification
+import com.vex.security.security.VexSettingsPrefs
+import com.vex.security.ui.components.VexPlumCard
+import com.vex.security.ui.components.VexStatusPill
+import com.vex.security.ui.components.VexSubScreenHeader
+import com.vex.security.ui.theme.VexCanvas
+import com.vex.security.ui.theme.VexCrimson
+import com.vex.security.ui.theme.VexEmerald
+import com.vex.security.ui.theme.VexHairlinePlum
+import com.vex.security.ui.theme.VexLavender
+import com.vex.security.ui.theme.VexPlum
+import com.vex.security.ui.theme.VexPlumSurfaceAlt
+import com.vex.security.ui.theme.VexTextDark
+import com.vex.security.ui.theme.VexWhite
+import com.vex.security.utils.DeviceIdentity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onBackPressed: () -> Unit = {}
+    onBack: () -> Unit,
+    onOpenReports: () -> Unit
 ) {
     val context = LocalContext.current
-    val prefs = remember {
-        context.getSharedPreferences("vex_settings", Context.MODE_PRIVATE)
+    val scope = rememberCoroutineScope()
+
+    var realtimeMonitor by remember { mutableStateOf(VexSettingsPrefs.isRealtimeMonitorEnabled(context)) }
+    var usbShield by remember { mutableStateOf(VexSettingsPrefs.isUsbShieldEnabled(context)) }
+    var autoUsbScan by remember { mutableStateOf(VexSettingsPrefs.isAutoUsbScanEnabled(context)) }
+    var alarmSound by remember { mutableStateOf(VexSettingsPrefs.isAlarmSoundEnabled(context)) }
+    var malwareAlerts by remember { mutableStateOf(VexSettingsPrefs.isMalwareAlertsEnabled(context)) }
+    var standalonePrivacy by remember { mutableStateOf(VexSettingsPrefs.isPrivacyStandaloneEnabled(context)) }
+    var scanIntervalHours by remember { mutableIntStateOf(VexSettingsPrefs.getAutoScanIntervalHours(context)) }
+
+    var showIntervalDialog by remember { mutableStateOf(false) }
+    var showClearConfirm by remember { mutableStateOf(false) }
+    var alarmPlaying by remember { mutableStateOf(false) }
+
+    if (showIntervalDialog) {
+        AlertDialog(
+            onDismissRequest = { showIntervalDialog = false },
+            containerColor = VexPlum,
+            titleContentColor = VexWhite,
+            title = {
+                Text(
+                    text = "BACKGROUND SCAN INTERVAL",
+                    fontWeight = FontWeight.Black,
+                    fontStyle = FontStyle.Italic,
+                    fontSize = 15.sp
+                )
+            },
+            text = {
+                Column {
+                    listOf(1, 6, 12, 24).forEach { hrs ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    scanIntervalHours = hrs
+                                    VexSettingsPrefs.setAutoScanIntervalHours(context, hrs)
+                                    showIntervalDialog = false
+                                }
+                                .padding(vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = scanIntervalHours == hrs,
+                                onClick = {
+                                    scanIntervalHours = hrs
+                                    VexSettingsPrefs.setAutoScanIntervalHours(context, hrs)
+                                    showIntervalDialog = false
+                                },
+                                colors = RadioButtonDefaults.colors(selectedColor = VexCrimson, unselectedColor = VexLavender)
+                            )
+                            Text("Every $hrs hour(s)", color = VexWhite, fontSize = 14.sp)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showIntervalDialog = false }) {
+                    Text("CLOSE", color = VexCrimson, fontWeight = FontWeight.Bold)
+                }
+            }
+        )
     }
 
-    var autoScan by remember { mutableStateOf(prefs.getBoolean("auto_scan", true)) }
-    val scanInterval by remember { mutableStateOf(prefs.getString("scan_interval", "1 Hour") ?: "1 Hour") }
-    var apkScanning by remember { mutableStateOf(prefs.getBoolean("apk_scanning", true)) }
+    if (showClearConfirm) {
+        AlertDialog(
+            onDismissRequest = { showClearConfirm = false },
+            containerColor = VexPlum,
+            titleContentColor = VexWhite,
+            textContentColor = VexLavender,
+            title = {
+                Text(
+                    text = "CLEAR THREAT HISTORY?",
+                    fontWeight = FontWeight.Black,
+                    fontStyle = FontStyle.Italic,
+                    fontSize = 15.sp
+                )
+            },
+            text = {
+                Text("This permanently clears all Room-persisted local threat events and SOC counters on this device.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showClearConfirm = false
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                runCatching { VexDatabase.getInstance(context).threatEventDao().clearAll() }
+                            }
+                            Toast.makeText(context, "Threat history cleared.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                ) {
+                    Text("CLEAR ALL", color = VexCrimson, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearConfirm = false }) {
+                    Text("CANCEL", color = VexLavender)
+                }
+            }
+        )
+    }
 
-    var usbAutomaticCheck by remember { mutableStateOf(prefs.getBoolean("usb_auto_check", true)) }
-    var usbExternalAccess by remember { mutableStateOf(prefs.getBoolean("usb_external_access", true)) }
-
-    var notificationsEnabled by remember { mutableStateOf(prefs.getBoolean("notifications_enabled", true)) }
-    var highRiskAlarm by remember { mutableStateOf(prefs.getBoolean("high_risk_alarm", true)) }
-    var vibrationEnabled by remember { mutableStateOf(prefs.getBoolean("vibration_enabled", true)) }
-
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF03141C),
-                        Color(0xFF01080C),
-                        Color(0xFF000305)
-                    )
-                )
-            )
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .background(VexCanvas)
     ) {
-        // Top Bar
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .border(1.dp, Color(0xFF005566), RoundedCornerShape(50))
-                            .background(Color(0xFF0A1F28), RoundedCornerShape(50))
-                            .clickable { onBackPressed() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color(0xFF00FFE0),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
+        VexSubScreenHeader(
+            title = "VEX",
+            accentWord = "SETTINGS",
+            subtitle = "Engine Preferences, Hardware Shield & Standalone Privacy",
+            onBack = onBack
+        )
 
-                    Column {
-                        Text(
-                            text = "VEX SECURITY SETTINGS",
-                            color = Color(0xFFFFFFFF),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp
-                        )
-                        Text(
-                            text = "Manage protection, alarms, and permissions",
-                            color = Color(0xFF80A0B0),
-                            fontSize = 10.sp
-                        )
-                    }
-                }
-            }
-        }
-
-        // Section 1: Protection
-        item {
-            SettingsSectionCard(title = "Protection") {
-                SettingsSwitchRow(
-                    title = "Automatic Scanning",
-                    subtitle = "Continuously monitor and scan new files",
-                    checked = autoScan,
-                    onCheckedChange = {
-                        autoScan = it
-                        prefs.edit().putBoolean("auto_scan", it).apply()
-                    }
-                )
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsRow(title = "Scan Interval", subtitle = scanInterval) {
-                    Toast.makeText(context, "Scan Interval: $scanInterval", Toast.LENGTH_SHORT).show()
-                }
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsSwitchRow(
-                    title = "APK Deep Scanning",
-                    subtitle = "Analyze app permissions and manifest on install",
-                    checked = apkScanning,
-                    onCheckedChange = {
-                        apkScanning = it
-                        prefs.edit().putBoolean("apk_scanning", it).apply()
-                    }
-                )
-            }
-        }
-
-        // Section: Zero-Knowledge & 100% Privacy
-        item {
-            SettingsSectionCard(title = "Privacy & Standalone Mode") {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.VerifiedUser,
-                        contentDescription = "Zero Knowledge",
-                        tint = Color(0xFF00FFE0),
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Text(
-                        text = "100% On-Device & Zero-Knowledge",
-                        color = Color(0xFF00FFE0),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "No accounts, no logins, and zero data leaves your phone. All security evaluations, malware scanning, and Wi-Fi analysis run locally on your device CPU in under 10ms.",
-                    color = Color(0xFF80A0B0),
-                    fontSize = 11.sp
-                )
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsRow(title = "Cloud Telemetry", subtitle = "Disabled (100% Standalone Offline)", onClick = {
-                    Toast.makeText(context, "VEX is configured for 100% on-device standalone privacy.", Toast.LENGTH_SHORT).show()
-                })
-            }
-        }
-
-        // Section 2: USB / OTG Security
-        item {
-            SettingsSectionCard(title = "USB / OTG Security") {
-                SettingsSwitchRow(
-                    title = "Automatic File Checks",
-                    subtitle = "Inspect files transferred over MTP / USB",
-                    checked = usbAutomaticCheck,
-                    onCheckedChange = {
-                        usbAutomaticCheck = it
-                        prefs.edit().putBoolean("usb_auto_check", it).apply()
-                    }
-                )
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsRow(title = "Scan Status", subtitle = "Active & Monitoring", onClick = {
-                    Toast.makeText(context, "USB Scanner is Active", Toast.LENGTH_SHORT).show()
-                })
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsSwitchRow(
-                    title = "External Storage Access",
-                    subtitle = "Allow inspection of connected OTG drives",
-                    checked = usbExternalAccess,
-                    onCheckedChange = {
-                        usbExternalAccess = it
-                        prefs.edit().putBoolean("usb_external_access", it).apply()
-                    }
-                )
-            }
-        }
-
-        // Section 3: Notifications & Alarm
-        item {
-            SettingsSectionCard(title = "Notifications & Alarm") {
-                SettingsSwitchRow(
-                    title = "Enable Notifications",
-                    subtitle = "Receive security alerts and scan results",
-                    checked = notificationsEnabled,
-                    onCheckedChange = {
-                        notificationsEnabled = it
-                        prefs.edit().putBoolean("notifications_enabled", it).apply()
-                    }
-                )
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsSwitchRow(
-                    title = "High-Risk Alarm Sound",
-                    subtitle = "Play emergency siren on quarantine threats",
-                    checked = highRiskAlarm,
-                    onCheckedChange = {
-                        highRiskAlarm = it
-                        prefs.edit().putBoolean("high_risk_alarm", it).apply()
-                    }
-                )
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsSwitchRow(
-                    title = "Vibration Alert",
-                    subtitle = "Vibrate device on high-risk detections",
-                    checked = vibrationEnabled,
-                    onCheckedChange = {
-                        vibrationEnabled = it
-                        prefs.edit().putBoolean("vibration_enabled", it).apply()
-                    }
-                )
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsRow(title = "Test Emergency Alarm", subtitle = "Tap to test siren sound & stop", onClick = {
-                    AlarmPlayer.playAlarm(context)
-                    SecurityNotification.showWarning(context, "VEX Test Alarm ringing!")
-                    Toast.makeText(context, "Playing test alarm. Tap Stop Alarm to cancel.", Toast.LENGTH_LONG).show()
-                })
-            }
-        }
-
-        // Section 4: Privacy & Permissions
-        item {
-            SettingsSectionCard(title = "Privacy & Permissions") {
-                SettingsRow(title = "Storage Access Permission", subtitle = "Granted (All Files Access)", onClick = {
-                    Toast.makeText(context, "Storage Access Granted", Toast.LENGTH_SHORT).show()
-                })
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsRow(title = "Notification Permission", subtitle = "Allowed", onClick = {
-                    Toast.makeText(context, "Notifications Allowed", Toast.LENGTH_SHORT).show()
-                })
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsRow(title = "Privacy Policy", subtitle = "Zero-knowledge local telemetry", onClick = {
-                    Toast.makeText(context, "VEX operates entirely locally with offline zero-knowledge security.", Toast.LENGTH_LONG).show()
-                })
-            }
-        }
-
-        // Section 5: Scan History
-        item {
-            SettingsSectionCard(title = "Scan History") {
-                SettingsRow(title = "Clear Scan History & Cache", subtitle = "Remove temporary scan logs", onClick = {
-                    context.getSharedPreferences("vex_scan_history", Context.MODE_PRIVATE).edit().clear().apply()
-                    Toast.makeText(context, "Scan history cleared successfully.", Toast.LENGTH_SHORT).show()
-                })
-            }
-        }
-
-        // Section 6: About VEX
-        item {
-            SettingsSectionCard(title = "About VEX") {
-                SettingsRow(title = "Version", subtitle = "VEX Cyber Guard v1.0.0 (Production)", onClick = {})
-                HorizontalDivider(color = Color(0xFF005566), modifier = Modifier.padding(vertical = 8.dp))
-                SettingsRow(title = "Help & Support", subtitle = "Documentation & SOC FAQ", onClick = {
-                    Toast.makeText(context, "Contact SOC Support at support@vexsecurity.local", Toast.LENGTH_LONG).show()
-                })
-            }
-        }
-
-        item {
-            Spacer(modifier = Modifier.height(30.dp))
-        }
-    }
-}
-
-@Composable
-fun SettingsSectionCard(
-    title: String,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, Color(0xFF005566), RoundedCornerShape(16.dp))
-            .clip(RoundedCornerShape(16.dp)),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF0B161F))
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                text = title,
-                color = Color(0xFF00FFE0),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 0.5.sp
-            )
-            Spacer(modifier = Modifier.height(6.dp))
-            content()
+            // Section 1: PROTECTION
+            item {
+                SettingsGroupHeader("PROTECTION")
+                VexPlumCard(cornerRadius = 20.dp) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        SettingsSwitchRow(
+                            icon = Icons.Default.Security,
+                            title = "Real-Time Protection Monitor",
+                            subtitle = "Background file & anomaly scanner",
+                            checked = realtimeMonitor,
+                            onCheckedChange = {
+                                realtimeMonitor = it
+                                VexSettingsPrefs.setRealtimeMonitorEnabled(context, it)
+                            }
+                        )
+                        HorizontalDivider(color = VexHairlinePlum, modifier = Modifier.padding(vertical = 8.dp))
+                        SettingsNavRow(
+                            icon = Icons.Default.Schedule,
+                            title = "Auto-Scan Schedule",
+                            subtitle = "Every $scanIntervalHours hour(s)",
+                            onClick = { showIntervalDialog = true }
+                        )
+                    }
+                }
+            }
+
+            // Section 2: USB / OTG SECURITY
+            item {
+                SettingsGroupHeader("USB / OTG SECURITY")
+                VexPlumCard(cornerRadius = 20.dp) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        SettingsSwitchRow(
+                            icon = Icons.Default.Usb,
+                            title = "BadUSB Attack Shield",
+                            subtitle = "Block unauthorized USB HID injection",
+                            checked = usbShield,
+                            onCheckedChange = {
+                                usbShield = it
+                                VexSettingsPrefs.setUsbShieldEnabled(context, it)
+                            }
+                        )
+                        HorizontalDivider(color = VexHairlinePlum, modifier = Modifier.padding(vertical = 8.dp))
+                        SettingsSwitchRow(
+                            icon = Icons.Default.Usb,
+                            title = "Auto-Scan External Storage",
+                            subtitle = "Audit OTG flash drives immediately",
+                            checked = autoUsbScan,
+                            onCheckedChange = {
+                                autoUsbScan = it
+                                VexSettingsPrefs.setAutoUsbScanEnabled(context, it)
+                            }
+                        )
+                    }
+                }
+            }
+
+            // Section 3: NOTIFICATIONS & ALARM
+            item {
+                SettingsGroupHeader("NOTIFICATIONS & ALARM")
+                VexPlumCard(cornerRadius = 20.dp) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        SettingsSwitchRow(
+                            icon = Icons.Default.NotificationsActive,
+                            title = "Malware & High-Risk Alerts",
+                            subtitle = "Instant priority alerts on threat interception",
+                            checked = malwareAlerts,
+                            onCheckedChange = {
+                                malwareAlerts = it
+                                VexSettingsPrefs.setMalwareAlertsEnabled(context, it)
+                            }
+                        )
+                        HorizontalDivider(color = VexHairlinePlum, modifier = Modifier.padding(vertical = 8.dp))
+                        SettingsSwitchRow(
+                            icon = Icons.Default.Campaign,
+                            title = "Emergency Alarm Siren",
+                            subtitle = "Sound loud alert when USB hardware attack occurs",
+                            checked = alarmSound,
+                            onCheckedChange = {
+                                alarmSound = it
+                                VexSettingsPrefs.setAlarmSoundEnabled(context, it)
+                            }
+                        )
+                        HorizontalDivider(color = VexHairlinePlum, modifier = Modifier.padding(vertical = 8.dp))
+                        SettingsNavRow(
+                            icon = Icons.Default.Campaign,
+                            title = if (alarmPlaying) "Stop Test Alarm" else "Test Emergency Alarm",
+                            subtitle = if (alarmPlaying) "Tap to silence siren immediately" else "Verify audio siren channel",
+                            trailingBadge = if (alarmPlaying) "ACTIVE" else "TEST",
+                            onClick = {
+                                if (alarmPlaying) {
+                                    AlarmPlayer.stopAlarm(context)
+                                    alarmPlaying = false
+                                } else {
+                                    AlarmPlayer.playAlarm(context)
+                                    alarmPlaying = true
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+
+            // Section 4: PRIVACY & SCAN HISTORY
+            item {
+                SettingsGroupHeader("PRIVACY & DATA")
+                VexPlumCard(cornerRadius = 20.dp) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        SettingsSwitchRow(
+                            icon = Icons.Default.PrivacyTip,
+                            title = "100% Standalone On-Device Mode",
+                            subtitle = "Keep all scans, ML & threat logs strictly local",
+                            checked = standalonePrivacy,
+                            onCheckedChange = {
+                                standalonePrivacy = it
+                                VexSettingsPrefs.setPrivacyStandaloneEnabled(context, it)
+                            }
+                        )
+                        HorizontalDivider(color = VexHairlinePlum, modifier = Modifier.padding(vertical = 8.dp))
+                        SettingsNavRow(
+                            icon = Icons.Default.History,
+                            title = "Security Scan History",
+                            subtitle = "Inspect all past alerts and AI logs",
+                            onClick = onOpenReports
+                        )
+                        HorizontalDivider(color = VexHairlinePlum, modifier = Modifier.padding(vertical = 8.dp))
+                        SettingsNavRow(
+                            icon = Icons.Default.DeleteSweep,
+                            title = "Clear Local Threat History",
+                            subtitle = "Wipe Room database audit entries",
+                            onClick = { showClearConfirm = true }
+                        )
+                    }
+                }
+            }
+
+            // Section 5: ABOUT VEX
+            item {
+                val deviceId = remember { DeviceIdentity.getDeviceId(context).take(12) }
+                SettingsGroupHeader("ABOUT VEX")
+                VexPlumCard(cornerRadius = 20.dp) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.Info, null, tint = VexCrimson, modifier = Modifier.size(20.dp))
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "VEX CyberGuard v2.4.0",
+                                    color = VexWhite,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 13.5.sp
+                                )
+                                Text(
+                                    text = "Zero-Trust Device Shield • ID: $deviceId",
+                                    color = VexLavender,
+                                    fontSize = 11.sp
+                                )
+                            }
+                            VexStatusPill(
+                                text = if (AssetDbStatus.isPhishingDbReady(context) || AssetDbStatus.isMalwareHashDbReady(context)) "DB READY" else "LOCAL AI",
+                                color = VexEmerald
+                            )
+                        }
+                    }
+                }
+            }
+
+            item { Spacer(modifier = Modifier.height(6.dp)) }
         }
     }
 }
 
 @Composable
-fun SettingsSwitchRow(
+private fun SettingsGroupHeader(title: String) {
+    Text(
+        text = title,
+        color = VexTextDark,
+        fontWeight = FontWeight.Black,
+        fontStyle = FontStyle.Italic,
+        fontSize = 12.5.sp,
+        letterSpacing = 0.6.sp,
+        modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+    )
+}
+
+@Composable
+private fun SettingsSwitchRow(
+    icon: ImageVector,
     title: String,
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) },
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = VexPlumSurfaceAlt,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = VexCrimson, modifier = Modifier.size(18.dp))
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, color = Color(0xFFFFFFFF), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text(text = subtitle, color = Color(0xFF80A0B0), fontSize = 11.sp)
+            Text(title, color = VexWhite, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(subtitle, color = VexLavender, fontSize = 11.sp, lineHeight = 14.sp)
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color(0xFF00FFE0),
-                checkedTrackColor = Color(0xFF005566),
-                uncheckedThumbColor = Color(0xFF80A0B0),
-                uncheckedTrackColor = Color(0xFF0A141A)
+                checkedThumbColor = VexWhite,
+                checkedTrackColor = VexCrimson,
+                uncheckedThumbColor = VexLavender,
+                uncheckedTrackColor = VexPlumSurfaceAlt
             )
         )
     }
 }
 
 @Composable
-fun SettingsRow(
+private fun SettingsNavRow(
+    icon: ImageVector,
     title: String,
     subtitle: String,
+    trailingBadge: String? = null,
     onClick: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable { onClick() }.padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = VexPlumSurfaceAlt,
+            modifier = Modifier.size(36.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = VexCrimson, modifier = Modifier.size(18.dp))
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, color = Color(0xFFFFFFFF), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-            Text(text = subtitle, color = Color(0xFF80A0B0), fontSize = 11.sp)
+            Text(title, color = VexWhite, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(subtitle, color = VexLavender, fontSize = 11.sp)
+        }
+        if (trailingBadge != null) {
+            VexStatusPill(text = trailingBadge, color = VexCrimson)
+            Spacer(modifier = Modifier.width(6.dp))
         }
         Icon(
-            imageVector = Icons.Default.ChevronRight,
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
             contentDescription = null,
-            tint = Color(0xFF00FFE0),
-            modifier = Modifier.size(18.dp)
+            tint = VexLavender
         )
     }
 }

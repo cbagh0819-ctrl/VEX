@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero3D } from './components/Hero3D';
 import { HackathonGlory } from './components/HackathonGlory';
-import { AppShowcase } from './components/AppShowcase';
 import { HackathonJourney } from './components/HackathonJourney';
 import { ProblemStatement09 } from './components/ProblemStatement09';
 import { InteractiveThreatLab } from './components/InteractiveThreatLab';
@@ -162,10 +161,7 @@ export function App() {
         {/* SECTION 2: BPUT HACKATHON 2026 GLORY & STATISTICS */}
         <HackathonGlory onCelebrate={handleCelebrate} />
 
-        {/* SECTION 3: AUTHENTIC VEX MOBILE APP SHOWCASE */}
-        <AppShowcase />
-
-        {/* SECTION 4: AUTHENTIC HACKATHON JOURNEY & PHOTO STORY */}
+        {/* SECTION 3: AUTHENTIC HACKATHON JOURNEY & PHOTO STORY */}
         <HackathonJourney />
 
         {/* SECTION 4: REAL PROBLEM STATEMENT 09 (CYBERGUARD) */}

@@ -85,29 +85,6 @@
 
 ---
 
-## 📱 VEX Android Application & Live Device Showcase
-
-Below are **live screenshots captured directly from the running VEX Android build (`com.vex.security`) on physical hardware**:
-
-| Home & Risk Radar | 12-Module Grid & Locker | Incognito AdGuard Browser | VCS Call & SMS Blocker |
-| :---: | :---: | :---: | :---: |
-| <img src="images/app_screens/vex_live_home.png" width="180" alt="VEX Home Sentinel Dashboard" /> | <img src="images/app_screens/vex_live_modules.png" width="180" alt="12-Vector Security Matrix and Locker" /> | <img src="images/app_screens/vex_live_browser.png" width="180" alt="VEX Incognito Browser with AdGuard DNS" /> | <img src="images/app_screens/vex_live_vcs.png" width="180" alt="VCS Truecaller-Equivalent Call Screening" /> |
-
-| Screen Preview | Module & Screen | Defensive Capabilities & Architectural Role | Technical Matrix |
-| :---: | :--- | :--- | :--- |
-| <img src="images/app_screens/vex_live_home.png" width="185" alt="VEX Sentinel Home" /> | **Sentinel Core & Risk Radar**<br/>`Device Risk: SAFE` | • Real-time device security posture mascot & **Quick Clean Scan** launcher.<br/>• Direct access to APK Check, QR Photos Check, Photo Scan, Video Scan, Wi-Fi Check & USB/OTG Check.<br/>• Bottom navigation dock uniting Home, VB, VCS, Dashboard & Settings. | **Engine**: Kotlin Compose + ThreatEngine<br/>**Latency**: < 15 ms UI<br/>**MITRE**: T1636 / T1437 |
-| <img src="images/app_screens/vex_live_modules.png" width="185" alt="12-Module Grid & Locker" /> | **12-Vector Security Matrix & VEX Locker**<br/>`All-In-One Defense Grid` | • Complete scanner suite: Wi-Fi Check, USB/OTG Check, No Metadata, File Deep Scan, URL Check & Bomb Shield.<br/>• Includes **VEX Locker** encrypted media vault and real-time Recent Activity feed. | **Engine**: Room DB + WorkManager<br/>**Latency**: < 20 ms Trigger<br/>**MITRE**: T1204 / T1091 |
-| <img src="images/app_screens/vex_live_browser.png" width="185" alt="VEX Incognito Browser" /> | **VEX Incognito Browser (VB)**<br/>`dns.adguard.com Active` | • Hardened incognito browser enforcing **AdGuard Custom DNS** (`dns.adguard.com`), ad blocking, permission locks, and anti-redirect filtering.<br/>• Built-in isolated **Downloads Vault** & instant wipe controls. | **Engine**: VexBrowserEngine + DoH<br/>**Latency**: AdGuard Filtered<br/>**MITRE**: T1512 / T1437 |
-| <img src="images/app_screens/vex_live_browser_launcher.png" width="185" alt="Quick Secure Launcher" /> | **Quick Secure Sandbox Launcher**<br/>`Zero-Tracking Launchpad` | • Sanitized quick launcher for DuckDuckGo, Google, Wikipedia & GitHub inside an ephemeral WebKit perimeter.<br/>• Strips device tracking telemetry and locks down sensor permissions. | **Engine**: Hardened WebClient<br/>**Latency**: < 10 ms Check<br/>**MITRE**: T1071 / T1437 |
-| <img src="images/app_screens/vex_live_vcs.png" width="185" alt="VCS Call & SMS Blocker" /> | **VCS Spam Call & SMS Blocker**<br/>`Truecaller Equivalent` | • Integrates directly with Android Telecom via `VexCallScreeningService` to silently drop spam calls before ringing.<br/>• 100% offline & private tracking of SMS Blocked, Calls, and Neutralized counts. | **Engine**: `VexCallScreeningService`<br/>**Latency**: Pre-Ring Drop<br/>**MITRE**: T1582 / Telecom Fraud |
-| <img src="images/app_screens/vex_live_vcs_tiers.png" width="185" alt="VCS 3 Protection Tiers" /> | **VCS 3-Tier Protection Matrix**<br/>`Basic • Medium • Ultra` | • Selectable filtering levels: **Basic** (blacklists & 60s burst rate limiting), **Medium** (OTP flood interception, spoofed Caller ID & VoIP blocking), and **Ultra** automated lockdown. | **Engine**: SmsBomb & CallBomb Receivers<br/>**Latency**: < 5 ms Match<br/>**MITRE**: T1476 / Flood Mitigation |
-| <img src="images/app_screens/vex_live_url_phishing.png" width="185" alt="URL Check & Phishing" /> | **URL Check & Phishing Analyzer**<br/>`85 / 100 CRITICAL Verdict` | • Analyzes IP hosts, suspicious TLDs (`.xyz`), typosquatting & shorteners.<br/>• Live sample flag of `https://paypal-security-update.xyz/login` with an `85 / 100 CRITICAL` risk rating. | **Engine**: UrlAnalyzer + ThreatEngine<br/>**Latency**: < 8 ms Heuristic<br/>**MITRE**: T1204.001 |
-| <img src="images/app_screens/vex_live_apk_check.png" width="185" alt="APK & App Check" /> | **APK & App Trojan Inspector**<br/>`Pre-Install & Package Audit` | • Scans APKs from device storage and audits installed apps for trojans, dangerous manifests, and `SYSTEM_ALERT_WINDOW` overlay risks. | **Engine**: ApkAnalyzer + Drebin<br/>**Latency**: < 150 ms Parse<br/>**MITRE**: T1406 / T1636 |
-| <img src="images/app_screens/vex_live_soc_dashboard.png" width="185" alt="SOC Dashboard" /> | **SOC Operations Dashboard**<br/>`289 Events • Live Telemetry` | • Real-time KPI command center monitoring Total Threats (`289`), Quarantine (`9`), Block, Warn, Safe (`221`), Blocked Actions (`9`), and Protected Devices (`1`). | **Engine**: SocRepository + Room<br/>**Latency**: 3s Live Poll<br/>**MITRE**: MITRE ATT&CK v14 |
-| <img src="images/app_screens/vex_live_settings.png" width="185" alt="VEX Settings" /> | **Protection & USB / OTG Settings**<br/>`Autonomous Guard Policies` | • Controls hourly **Automatic Scanning**, on-install **APK Deep Scanning**, and always-on **USB / OTG Security** monitoring MTP/USB file transfers. | **Engine**: FileMonitor + UsbSecurityManager<br/>**Latency**: Always-On Daemon<br/>**MITRE**: T1091 |
-
----
-
 ## 🚀 Quick Start Guide
 
 ### Prerequisites

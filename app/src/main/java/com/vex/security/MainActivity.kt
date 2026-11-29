@@ -8,7 +8,13 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.vex.security.monitor.FileMonitor
@@ -19,6 +25,7 @@ import com.vex.security.telecom.BombShieldManager
 import com.vex.security.ui.MainScreen
 import com.vex.security.ui.splash.SplashScreen
 import com.vex.security.ui.theme.VEXTheme
+import com.vex.security.ui.theme.VexCanvas
 import com.vex.security.usb.UsbSecurityManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,12 +56,18 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            var splashFinished by remember { mutableStateOf(false) }
+
             VEXTheme {
-                var showSplash by remember { mutableStateOf(true) }
-                if (showSplash) {
-                    SplashScreen(onSplashFinished = { showSplash = false })
-                } else {
-                    MainScreen()
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = VexCanvas
+                ) {
+                    if (!splashFinished) {
+                        SplashScreen(onFinished = { splashFinished = true })
+                    } else {
+                        MainScreen()
+                    }
                 }
             }
         }
